@@ -45,7 +45,7 @@ test("home, comparison and neighborhood stories are interactive with reduced mot
   await page.goto("/");
   await checkHero(page);
   await expect(page.locator("#opening")).not.toContainText("Good work gets around.");
-  await expect(page.locator("#opening img")).toHaveCount(0);
+  await expect(page.locator("#opening .current img")).toHaveCSS("animation-name", "none");
   await expect(page.getByRole("heading", { name: /What.s worth keeping/i })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /Look a little closer/i })).toHaveCount(0);
   await page.getByRole("button", { name: "Play motion" }).click();
@@ -287,12 +287,52 @@ test("a direct inquiry can close a dialog without leaving the form", async ({ pa
   await expect(page.getByRole("button", { name: "Redo the entire space" })).toBeVisible();
 });
 
+test("the portfolio loads one crop per photo and loops back to the kitchen", async ({
+  page,
+  isMobile,
+}) => {
+  const requests = new Set<string>();
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/hero/")) requests.add(path);
+  });
+  await page.goto("/");
+  const crop = isMobile ? "mobile" : "desktop";
+  const current = page.locator("#opening .current img");
+  const queued = page.locator("#opening .queued");
+  const visibleSource = () => current.evaluate((img: HTMLImageElement) => img.currentSrc);
+  await expect.poll(visibleSource).toContain(`/hero/01-white-kitchen-${crop}.webp`);
+  await expect(queued).toHaveAttribute("data-ready", "true");
+  expect(requests.size).toBe(2);
+  await page.getByRole("button", { name: "Play motion" }).click();
+  for (let index = 1; index <= 9; index++) {
+    await expect.poll(visibleSource).toContain(`/hero/0${index}-`);
+    await expect(queued).toHaveCSS("animation-name", "dissolve");
+    await queued.evaluate((picture) => {
+      for (const animation of picture.getAnimations()) animation.finish();
+    });
+  }
+  await expect.poll(visibleSource).toContain(`/hero/01-white-kitchen-${crop}.webp`);
+  expect(requests.size).toBe(9);
+  for (const path of requests) expect(path.endsWith(`-${crop}.webp`)).toBe(true);
+
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  await expect(queued).toHaveCSS("animation-play-state", "paused");
+  await page.setViewportSize(isMobile ? { width: 844, height: 390 } : { width: 390, height: 844 });
+  const rotated = isMobile ? "desktop" : "mobile";
+  await expect.poll(visibleSource).toContain(`/hero/01-white-kitchen-${rotated}.webp`);
+});
+
 test("the unobstructed hero remembers pause when returning home", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const opening = page.locator("#opening");
-  await expect(opening.locator("img, .opening-brand")).toHaveCount(0);
+  await expect(opening.locator("img:not(.reel img), .opening-brand")).toHaveCount(0);
   await expect(page.locator("#mast .brand")).toHaveCSS("opacity", "1");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(opening.locator(".queued")).toHaveCSS("animation-play-state", "paused");
+  await page.keyboard.press("Escape");
+  await expect(opening.locator(".queued")).toHaveCSS("animation-play-state", "running");
   await page.getByRole("button", { name: "Pause motion" }).click();
   await page.getByRole("button", { name: "Open menu" }).click();
   await page

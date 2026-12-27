@@ -1,10 +1,70 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
+import { heroSlides } from "@/content/hero";
 
 // Remember playback when returning from the gallery.
 let motionPaused: boolean | undefined;
+
+function PortfolioReel() {
+  const [current, setCurrent] = useState(0);
+  const [next, setNext] = useState(1);
+  const [ready, setReady] = useState(false);
+
+  function queueNext() {
+    setNext((next + 1) % heroSlides.length);
+    setReady(false);
+  }
+
+  // A cached image can finish loading before hydration attaches the handlers.
+  function checkCached(image: HTMLImageElement | null) {
+    if (!image?.complete) return;
+    if (image.naturalWidth) setReady(true);
+    else queueNext();
+  }
+
+  // Promote the same picture element once it has fully covered the previous one.
+  function advance() {
+    setCurrent(next);
+    queueNext();
+  }
+
+  return (
+    <div className="reel">
+      {[current, next].map((index, layer) => {
+        const slide = heroSlides[index];
+        const queued = layer === 1;
+        if (queued && index === current) return null;
+        return (
+          <picture
+            key={slide.id}
+            className={queued ? "queued" : "current"}
+            aria-hidden={queued}
+            data-ready={queued && ready}
+            onAnimationEnd={queued ? advance : undefined}
+            style={
+              {
+                "--desktop-position": slide.desktop,
+                "--mobile-position": slide.mobile,
+              } as CSSProperties
+            }
+          >
+            <source media="(orientation: portrait)" srcSet={`/hero/${slide.id}-mobile.webp`} />
+            <img
+              ref={queued ? checkCached : undefined}
+              src={`/hero/${slide.id}-desktop.webp`}
+              alt={slide.alt}
+              fetchPriority={queued ? "low" : "high"}
+              onLoad={queued ? () => setReady(true) : undefined}
+              onError={queued ? queueNext : undefined}
+            />
+          </picture>
+        );
+      })}
+    </div>
+  );
+}
 
 export function Hero() {
   const [paused, setPaused] = useState(false);
@@ -31,15 +91,11 @@ export function Hero() {
     <section
       id="opening"
       data-hero
-      aria-label="Kitchen renovation film preview"
+      aria-label="Home renovation portfolio"
       className={`${paused ? "is-paused" : ""} ${manual ? "explicit-play" : ""}`}
     >
       <h1 className="visually-hidden">Affordable Handy Service. Home improvement in Las Vegas.</h1>
-      <div className="reel" aria-hidden="true">
-        <div className="scene cook" />
-        <div className="scene hardware" />
-        <div className="scene family" />
-      </div>
+      <PortfolioReel />
       <div className="film-controls">
         <Link className="btn light hero-inquiry" href="/get-started">
           Get Started
