@@ -12,7 +12,14 @@ async function expectPhoto(scene: Locator, file: string) {
 test("the home and inquiry photos follow the homeowner’s selection", async ({ page }) => {
   await page.goto("/");
   await expectPhoto(page.locator("#invitation .scene"), "/projects/16-05.webp");
-  await expectPhoto(page.locator("#project .scene"), "/projects/03a-06.webp");
+  const stages = page.locator("#project img");
+  await expect(stages).toHaveCount(3);
+  for (const [index, name] of ["04-paneling", "06-lower-flight", "07-rails"].entries()) {
+    const stage = stages.nth(index);
+    await stage.scrollIntoViewIfNeeded();
+    await expect(stage).toHaveAttribute("src", `/grand-staircase/gallery/${name}.webp`);
+    await expect.poll(() => stage.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1200);
+  }
   await page.goto("/get-started");
   const panel = page.locator("main aside > .scene");
   await expectPhoto(panel, "/projects/16-05.webp");

@@ -1,9 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
+import { staircasePhotos } from "@/content/staircase";
 import { Hero } from "@/features/home/hero";
 import { StaircaseGallery } from "@/features/home/staircase-gallery";
 import { Comparison, Neighbors } from "@/features/home/story";
 import { ServiceIndex } from "@/features/portfolio/services";
 import { roomNames } from "@/lib/inquiry";
+
+const buildStages = [staircasePhotos.paneling, staircasePhotos.lowerFlight, staircasePhotos.rails];
 
 export default function Home() {
   return (
@@ -36,19 +40,19 @@ export default function Home() {
       </section>
       <Neighbors />
       <article id="project">
-        <div
-          className="scene island-seating gathering"
-          role="img"
-          aria-label="Upholstered chairs pulled up to a white island under two drum pendants"
-        />
+        <div className="build-photos">
+          {buildStages.map(({ src, alt }) => (
+            <Image key={src} src={src} alt={alt} width={1200} height={1600} unoptimized />
+          ))}
+        </div>
         <div className="project-caption">
-          <p className="eyebrow">Kitchen renovation &nbsp; / &nbsp; Las Vegas</p>
-          <h2 className="headline">A seat for everyone.</h2>
+          <p className="eyebrow">Staircase remodel &nbsp; / &nbsp; Las Vegas</p>
+          <h2 className="headline">Rebuilding the staircase.</h2>
           <p>
-            Pull up a chair at the end of the island. There’s room to sit and talk while the cook
-            moves between the counter and the range.
+            The first few steps used to curve into the foyer. Here’s how we squared them off
+            and opened up the view from the living room.
           </p>
-          <Link href="/our-work?room=kitchen" className="text-link">
+          <Link href="/blog/grand-staircase" className="text-link">
             Follow the build <span aria-hidden="true">↗</span>
           </Link>
         </div>

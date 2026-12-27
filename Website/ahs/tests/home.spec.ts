@@ -139,13 +139,23 @@ test("touch previews a service before opening its details", async ({ page, isMob
   await expect(page).toHaveURL("/services?room=bathroom#svc-explorer");
 });
 
-test("Follow the build opens the featured kitchen in Our Work", async ({ page }) => {
+test("Follow the build opens the staircase story and links back to the reveal", async ({ page }) => {
   await page.goto("/");
   const closingProject = page.locator("main > #project:last-child");
-  await expect(closingProject.getByRole("heading")).toHaveText("A seat for everyone.");
+  await expect(closingProject.getByRole("heading")).toHaveText("Rebuilding the staircase.");
   await closingProject.getByRole("link", { name: "Follow the build" }).click();
-  await expect(page).toHaveURL("/our-work?room=kitchen");
-  await expect(page.getByRole("heading", { name: "A seat for everyone." })).toBeInViewport();
+  await expect(page).toHaveURL("/blog/grand-staircase");
+  const post = page.getByRole("article");
+  await expect(post.getByRole("heading", { level: 1 })).toHaveText("Rebuilding the grand staircase.");
+  await expect(post.getByRole("img")).toHaveCount(9);
+  await expect(post.getByRole("link", { name: "Tell us about your project" })).toHaveAttribute(
+    "href",
+    "/get-started?room=interior",
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await post.getByRole("link", { name: "Compare before and after" }).click();
+  await expect(page).toHaveURL("/#compare");
+  await expect(page.getByRole("slider", { name: /staircase/ })).toBeInViewport();
 });
 
 test("the third homepage section starts the survey with the selected room", async ({ page }) => {

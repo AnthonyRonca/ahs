@@ -12,7 +12,9 @@ export function SiteHistory() {
   const last = useRef("");
   useEffect(() => {
     if (path === "/get-started")
-      returnToSite = ["/", "/services", "/meet-jose", "/our-work"].includes(last.current);
+      returnToSite = ["/", "/services", "/meet-jose", "/our-work", "/blog/grand-staircase"].includes(
+        last.current,
+      );
     last.current = path;
   }, [path]);
   return null;
