@@ -107,7 +107,7 @@ test("home, comparison and neighborhood stories are interactive with reduced mot
   await expect(slider).toHaveValue(String(initialSplit));
   await slider.press("ArrowRight");
   await expect(slider).toHaveValue(String(initialSplit + 1));
-  const stories = page.locator("#compare + #neighbors");
+  const stories = page.locator("#services + #neighbors");
   await expect(stories).toHaveCSS("background-color", "rgb(28, 28, 28)");
   const story = stories.locator("blockquote");
   await expect(story).toHaveCSS("color", "rgb(236, 220, 196)");
@@ -193,7 +193,7 @@ test("Follow the build opens the staircase story and links back to the reveal", 
   await page.goto("/");
   const project = page.locator("main > #project");
   await expect(project.getByRole("heading")).toHaveText("Rebuilding the staircase.");
-  await expect(page.locator("#project + #compare h2")).toHaveText("Before & after");
+  await expect(page.locator("#neighbors + #compare h2")).toHaveText("Before & after");
   await project.getByRole("link", { name: "Follow the build" }).click();
   await expect(page).toHaveURL("/blog/grand-staircase");
   const post = page.getByRole("article");
@@ -209,21 +209,16 @@ test("Follow the build opens the staircase story and links back to the reveal", 
   await expect(page.getByRole("slider", { name: /staircase/ })).toBeInViewport();
 });
 
-test("the homepage gallery opens the selected project after Services", async ({ page }) => {
+test("the homepage has the requested story, comparison, and build order", async ({ page }) => {
   await page.goto("/");
-  const gallery = page.locator("#opening + #services + #our-work");
   await expect(page.locator("main [data-hero]")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByText("What are you looking to improve?")).toHaveCount(0);
-  await expect(page.locator(".pw-tour")).toHaveCount(0);
-  await expect(gallery.locator("h2")).toHaveText("Three seats at the counter");
-  await gallery.getByRole("button", { name: "04 Outdoor kitchens" }).click();
-  await expect(gallery.locator("h2")).toHaveText("From framing to finished grill");
-  await expect(page).toHaveURL("/");
-  await gallery.getByRole("link", { name: "Step inside" }).click();
-  await expect(page).toHaveURL("/our-work?room=outdoor&project=outdoor-kitchen#project-details");
-  await expect(page.locator("#project-details")).toBeInViewport();
-  await expect(page.locator("#project-details h3")).toHaveText("Fitting the frame");
+  await expect(page.locator("#our-work")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Three seats at the counter" })).toHaveCount(0);
+  await expect(page.locator("#opening + #services + #neighbors")).toHaveCount(1);
+  await expect(page.locator("#neighbors + #compare h2")).toHaveText("Before & after");
+  await expect(page.locator("#compare + #project h2")).toHaveText("Rebuilding the staircase.");
 });
 
 test("Get Started opens the room question before the project scope", async ({ page }) => {

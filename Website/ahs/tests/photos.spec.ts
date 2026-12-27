@@ -12,9 +12,6 @@ async function expectPhoto(scene: Locator, file: string) {
 
 test("the home and inquiry photos follow the homeowner’s selection", async ({ page }) => {
   await page.goto("/");
-  const cover = page.locator("#our-work .pw-stills img");
-  await expect(cover).toHaveAttribute("src", "/projects/06-01.webp");
-  await expect(cover).toHaveAttribute("loading", "lazy");
   const stages = page.locator("#project img");
   await expect(stages).toHaveCount(3);
   for (const [index, name] of ["04-paneling", "06-lower-flight", "07-rails"].entries()) {

@@ -4,7 +4,6 @@ import { staircasePhotos } from "@/content/staircase";
 import { Hero } from "@/features/home/hero";
 import { StaircaseGallery } from "@/features/home/staircase-gallery";
 import { Comparison, Neighbors } from "@/features/home/story";
-import { Gallery } from "@/features/portfolio/gallery";
 import { ServiceIndex } from "@/features/portfolio/services";
 
 const buildStages = [staircasePhotos.paneling, staircasePhotos.lowerFlight, staircasePhotos.rails];
@@ -14,7 +13,15 @@ export default function Home() {
     <>
       <Hero />
       <ServiceIndex />
-      <Gallery home />
+      <Neighbors />
+      <section id="compare" className="feature">
+        <p className="eyebrow">Our Work &nbsp; / &nbsp; Las Vegas</p>
+        <div className="feature-title">
+          <h2 className="headline">Before &amp; after</h2>
+          <StaircaseGallery />
+        </div>
+        <Comparison />
+      </section>
       <article id="project">
         <div className="build-photos">
           {buildStages.map(({ src, alt }) => (
@@ -33,15 +40,6 @@ export default function Home() {
           </Link>
         </div>
       </article>
-      <section id="compare" className="feature">
-        <p className="eyebrow">Our Work &nbsp; / &nbsp; Las Vegas</p>
-        <div className="feature-title">
-          <h2 className="headline">Before &amp; after</h2>
-          <StaircaseGallery />
-        </div>
-        <Comparison />
-      </section>
-      <Neighbors />
     </>
   );
 }
