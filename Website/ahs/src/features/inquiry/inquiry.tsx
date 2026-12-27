@@ -130,7 +130,7 @@ export function Inquiry({ preset }: { preset?: Room }) {
       <aside className={styles.photo}>
         <div className={`scene ${step && scene ? scene : "pendant-install"}`} aria-hidden="true" />
         <div className={styles.caption}>
-          <p>{confirmation ? "Thanks for sharing." : "Let’s Get Started"}</p>
+          <p>{confirmation ? "Thanks for sharing." : "Get Started"}</p>
           <p>{headingNote}</p>
           {!step && <JoseFilm />}
         </div>

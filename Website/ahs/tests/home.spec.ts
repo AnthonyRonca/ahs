@@ -178,7 +178,9 @@ test("the homepage gallery opens the selected project after Services", async ({ 
 test("Get Started opens the room question before the project scope", async ({ page }) => {
   await page.goto("/");
   const mobile = (page.viewportSize()?.width ?? 0) <= 760;
-  await page.locator(mobile ? "#opening .hero-inquiry" : "#mast .mast-action").click();
+  const action = page.locator(mobile ? "#opening .hero-inquiry" : "#mast .mast-action");
+  await expect(action).toHaveAccessibleName("Get Started");
+  await action.click();
   await expect(page).toHaveURL("/get-started");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "What are you looking to improve?",
@@ -215,7 +217,7 @@ test("menu and Jose’s introduction restore keyboard focus", async ({ page }) =
   await expect(hear).toBeFocused();
   await page.getByText("Can you price it from a photo?").click();
   await expect(page.getByText(/I’ll still need to visit/)).toBeVisible();
-  await page.locator("main").getByRole("link", { name: "Let’s Get Started" }).click();
+  await page.locator("main").getByRole("link", { name: "Get Started", exact: true }).click();
   await expect(page).toHaveURL("/get-started");
   await checkWordmark(page);
   await page.getByRole("button", { name: "Close questionnaire" }).click();
@@ -334,7 +336,10 @@ test("a room follows the homeowner from services to the gallery and into the que
   await expect(page).toHaveURL("/services?room=kitchen#svc-explorer");
   await expect(page.locator("#svc-heading")).toBeInViewport();
   await expect(room).toContainText("Kitchen renovations");
-  await page.locator(".svc-actions").getByRole("link", { name: "Let’s Get Started" }).click();
+  await page
+    .locator(".svc-actions")
+    .getByRole("link", { name: "Get Started", exact: true })
+    .click();
   await expect(page).toHaveURL("/get-started");
   const kitchen = page.getByRole("button", { name: "Kitchen", exact: true });
   await expect(kitchen).toHaveAttribute("aria-pressed", "true");
@@ -354,7 +359,7 @@ test("a direct inquiry can close a dialog without leaving the form", async ({ pa
   await expect(page).toHaveURL("/");
   const mobile = (page.viewportSize()?.width ?? 0) <= 760;
   const headerAction = page.locator("#mast .mast-action");
-  const heroAction = page.getByRole("link", { name: "Get Started", exact: true });
+  const heroAction = page.locator("#opening .hero-inquiry");
   await expect(headerAction).toBeVisible({ visible: !mobile });
   await expect(heroAction).toBeVisible({ visible: mobile });
   await (mobile ? heroAction : headerAction).click();

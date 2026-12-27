@@ -9,7 +9,7 @@ type Props = Pick<ComponentProps<typeof Link>, "className" | "children" | "onCli
   room?: Room;
 };
 
-export function GetStartedLink({ room, children = "Let’s Get Started", ...props }: Props) {
+export function GetStartedLink({ room, children = "Get Started", ...props }: Props) {
   return (
     <Link
       {...props}

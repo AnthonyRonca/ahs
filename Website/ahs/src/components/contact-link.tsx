@@ -72,7 +72,7 @@ export function ContactLink({
           <DialogDescription>{copy}</DialogDescription>
           {pathname !== "/get-started" && ["area", "call", "email"].includes(kind) ? (
             <GetStartedLink className="btn" onClick={() => setOpen(false)}>
-              Let’s Get Started ↗
+              Get Started ↗
             </GetStartedLink>
           ) : (
             <button type="button" className="btn" onClick={() => setOpen(false)}>

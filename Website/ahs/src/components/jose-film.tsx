@@ -85,7 +85,7 @@ export function JoseFilm() {
             </button>
           ) : (
             <GetStartedLink className="btn light" onClick={() => changeOpen(false)}>
-              Let’s Get Started ↗
+              Get Started ↗
             </GetStartedLink>
           )}
         </div>
