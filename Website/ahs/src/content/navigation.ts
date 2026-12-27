@@ -2,7 +2,7 @@ import { services } from "./projects";
 
 export const pages = [
   { label: "Our Work", href: "/our-work", scene: "cook" },
-  { label: "Meet Jose", href: "/meet-jose", scene: "build" },
+  { label: "Meet Jose", href: "/meet-jose", scene: "jose" },
 ] as const;
 
 export const servicesOverview = { label: "Services", href: "/services", scene: "family" } as const;

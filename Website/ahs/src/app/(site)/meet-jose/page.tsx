@@ -31,7 +31,11 @@ export default function MeetJose() {
   return (
     <>
       <section className="pj-hero" data-hero aria-labelledby="pj-name">
-        <div className="scene build" aria-hidden="true" />
+        <div
+          className="scene jose"
+          role="img"
+          aria-label="Jose Lopez grinding a curved steel handrail on a staircase"
+        />
         <div className="pj-lead">
           <p className="eyebrow">Las Vegas &nbsp; / &nbsp; Est. 2010</p>
           <h1 id="pj-name" className="headline">

@@ -6,6 +6,7 @@
     SignPainter, "SignPainter-HouseScript", "Brush Script MT", "URW Chancery L", Georgia, serif;
   --gutter: clamp(22px, 5.4vw, 112px);
   --header: clamp(80px, 6.8vw, 110px);
+  --hero-header: calc(var(--header) * 1.23);
   --rule: 1px solid #74442442;
   --light-rule: 1px solid #ecdcc441;
 
@@ -164,6 +165,10 @@ html:has(.menu-on) {
 .scene.hardware::before {
   background-position: 78% 50.2%;
 }
+.scene.jose::before {
+  background-image: url("/meet-jose/grinder-desktop.webp");
+  background-position: 44% 10%;
+}
 .scene.before::before {
   background-image: url("/before.webp");
   background-position: 54% 60%;
@@ -188,7 +193,7 @@ html:has(.menu-on) {
   transition: height 0.38s;
 }
 #mast.over {
-  --bar-height: calc(var(--header) * 1.23);
+  --bar-height: var(--hero-header);
 }
 .brand {
   position: absolute;
@@ -906,6 +911,7 @@ html:has(.menu-on) {
 @media (max-width: 760px) {
   :root {
     --header: 74px;
+    --hero-header: 80px;
     --gutter: 6vw;
   }
   .marketing {
@@ -914,8 +920,8 @@ html:has(.menu-on) {
   .mast-inner {
     padding: 0 4vw;
   }
-  #mast.over {
-    --bar-height: 80px;
+  .scene.jose::before {
+    background-image: url("/meet-jose/grinder-mobile.webp");
   }
   .nav-switch {
     width: 40px;
