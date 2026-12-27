@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type CSSProperties, useEffect, useState } from "react";
 import { heroSlides } from "@/content/hero";
+import { GetStartedLink } from "@/features/inquiry/get-started-link";
 
 // Remember playback when returning from the gallery.
 let motionPaused: boolean | undefined;
@@ -137,9 +138,7 @@ export function Hero() {
       <PortfolioReel reel={reel} />
       <HeroIntro />
       <div className="film-controls">
-        <Link className="btn light hero-inquiry" href="/get-started">
-          Get Started
-        </Link>
+        <GetStartedLink className="btn light hero-inquiry">Get Started</GetStartedLink>
         <button
           type="button"
           aria-controls="services"

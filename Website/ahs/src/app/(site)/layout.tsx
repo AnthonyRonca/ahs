@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ContactLink } from "@/components/contact-link";
 import { SiteShell } from "@/components/site-shell";
 import { navigation, serviceLinks } from "@/content/navigation";
+import { GetStartedLink } from "@/features/inquiry/get-started-link";
 import "./services.css";
 import "./portfolio.css";
 
@@ -29,7 +30,7 @@ function Footer() {
               {label}
             </Link>
           ))}
-          <Link href="/get-started">Let’s Get Started</Link>
+          <GetStartedLink />
         </div>
         <div>
           <h3 className="eyebrow">Home improvement</h3>

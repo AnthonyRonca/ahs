@@ -69,8 +69,14 @@ function numberLabel(n: number) {
   return String(n).padStart(2, "0");
 }
 
-export function Gallery({ room, projectId }: { room: string; projectId: string }) {
+type GalleryProps = { home: true } | { home?: false; room: string; projectId: string };
+
+export function Gallery(props: GalleryProps) {
+  const { home } = props;
+  const Label = home ? "p" : "h1";
   const [active, setActive] = useState(() => {
+    if (props.home) return 0;
+    const { room, projectId } = props;
     const requested = projects.findIndex((item) => item.id === projectId);
     if (requested >= 0) return requested;
     return Math.max(0, projects.findIndex((item) => item.room === room));
@@ -88,6 +94,7 @@ export function Gallery({ room, projectId }: { room: string; projectId: string }
     setActive(i);
     setPreview(null);
     setShot(0);
+    if (home) return;
     const url = new URL(window.location.href);
     url.searchParams.set("room", projects[i].room);
     url.searchParams.set("project", projects[i].id);
@@ -108,73 +115,97 @@ export function Gallery({ room, projectId }: { room: string; projectId: string }
       behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth",
     });
   }
-  return (
-    <>
-      <section
-        className="pw-hero"
-        data-hero
-        aria-label="Project gallery"
-        aria-roledescription="carousel"
-        {...heroControls}
-      >
-        <div className="pw-stills">
-          <Image key={cover.src} src={cover.src} alt="" fill unoptimized loading="eager" />
+
+  const hero = (
+    <section
+      className="pw-hero"
+      id={home ? "our-work" : undefined}
+      data-hero={home ? undefined : ""}
+      aria-label="Project gallery"
+      aria-roledescription="carousel"
+      {...heroControls}
+    >
+      <div className="pw-stills">
+        <Image
+          key={cover.src}
+          src={cover.src}
+          alt=""
+          fill
+          unoptimized
+          loading={home ? "lazy" : "eager"}
+        />
+      </div>
+      <div className="pw-lead">
+        <div className="pw-row">
+          <Label className="pw-label eyebrow">
+            Our work <span>/</span> <span className="pw-area">{rooms[featured.room]}</span>
+          </Label>
+          <label className="pw-picker eyebrow">
+            {numberLabel(index + 1)} of {projects.length} <Arrow direction="down" />
+            <select
+              aria-label="Choose a project"
+              value={active}
+              onChange={(event) => select(Number(event.target.value))}
+            >
+              {roomGroups.map(({ room, label, entries }) => (
+                <optgroup key={room} label={label}>
+                  {entries.map(({ project, i }) => (
+                    <option key={project.id} value={i}>
+                      {project.title}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
         </div>
-        <div className="pw-lead">
-          <div className="pw-row">
-            <h1 className="eyebrow">
-              Our work <span>/</span> <span className="pw-area">{rooms[featured.room]}</span>
-            </h1>
-            <label className="pw-picker eyebrow">
-              {numberLabel(index + 1)} of {projects.length} <Arrow direction="down" />
-              <select
-                aria-label="Choose a project"
-                value={active}
-                onChange={(event) => select(Number(event.target.value))}
-              >
-                {roomGroups.map(({ room, label, entries }) => (
-                  <optgroup key={room} label={label}>
-                    {entries.map(({ project, i }) => (
-                      <option key={project.id} value={i}>
-                        {project.title}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-          </div>
-          <h2 className="headline" aria-live="polite">
-            {featured.title}
-          </h2>
-          <div className="pw-row">
+        <h2 className="headline" aria-live="polite">
+          {featured.title}
+        </h2>
+        <div className="pw-row">
+          {home ? (
+            <Link
+              className="pw-enter text-link"
+              href={`/our-work?room=${project.room}&project=${project.id}#project-details`}
+            >
+              Step inside <Arrow direction="next" />
+            </Link>
+          ) : (
             <button type="button" className="pw-enter text-link" onClick={enter}>
               Step inside <Arrow direction="down" />
             </button>
-            <Controls what="project" advance={advanceProject} />
-          </div>
+          )}
+          <Controls what="project" advance={advanceProject} />
         </div>
-        <nav className="pw-projects" aria-label="Choose a room">
-          {roomGroups.map(({ room, label, entries }, i) => (
-            <button
-              key={room}
-              type="button"
-              aria-pressed={room === project.room}
-              // Enter can fire under a stationary cursor when arriving from Services.
-              onPointerMove={(e) => {
-                if (e.pointerType === "mouse" && room !== project.room) setPreview(entries[0].i);
-              }}
-              onPointerLeave={() => setPreview(null)}
-              onClick={() => select(entries[0].i)}
-              className={room === featured.room ? "pw-on" : undefined}
-            >
-              <span className="eyebrow">{numberLabel(i + 1)}</span>
-              {label}
-            </button>
-          ))}
-        </nav>
-      </section>
+      </div>
+      <nav className="pw-projects" aria-label="Choose a room">
+        {roomGroups.map(({ room, label, entries }, i) => (
+          <button
+            key={room}
+            type="button"
+            aria-pressed={room === project.room}
+            // Enter can fire under a stationary cursor when arriving from Services.
+            onPointerMove={(e) => {
+              if (e.pointerType === "mouse" && room !== project.room) setPreview(entries[0].i);
+            }}
+            onPointerLeave={() => setPreview(null)}
+            onClick={() => select(entries[0].i)}
+            className={room === featured.room ? "pw-on" : undefined}
+          >
+            <span className="eyebrow">{numberLabel(i + 1)}</span>
+            {label}
+          </button>
+        ))}
+      </nav>
+    </section>
+  );
+  if (home) return hero;
+
+  return (
+    <>
+      {hero}
       <section
+        id="project-details"
         className="pw-tour"
         aria-label="Project details"
         aria-roledescription="carousel"

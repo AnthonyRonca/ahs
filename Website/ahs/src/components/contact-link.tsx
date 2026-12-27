@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import {
@@ -10,6 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { GetStartedLink } from "@/features/inquiry/get-started-link";
 
 const phone = process.env.NEXT_PUBLIC_AHS_PHONE?.trim();
 const email = process.env.NEXT_PUBLIC_AHS_EMAIL?.trim();
@@ -71,9 +71,9 @@ export function ContactLink({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{copy}</DialogDescription>
           {pathname !== "/get-started" && ["area", "call", "email"].includes(kind) ? (
-            <Link href="/get-started" className="btn" onClick={() => setOpen(false)}>
+            <GetStartedLink className="btn" onClick={() => setOpen(false)}>
               Let’s Get Started ↗
-            </Link>
+            </GetStartedLink>
           ) : (
             <button type="button" className="btn" onClick={() => setOpen(false)}>
               Go back

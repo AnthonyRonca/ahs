@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
@@ -11,6 +10,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { storyboard } from "@/content/projects";
+import { GetStartedLink } from "@/features/inquiry/get-started-link";
 
 export function JoseFilm() {
   const pathname = usePathname();
@@ -84,9 +84,9 @@ export function JoseFilm() {
               Done
             </button>
           ) : (
-            <Link className="btn light" href="/get-started" onClick={() => changeOpen(false)}>
+            <GetStartedLink className="btn light" onClick={() => changeOpen(false)}>
               Let’s Get Started ↗
-            </Link>
+            </GetStartedLink>
           )}
         </div>
       </DialogContent>

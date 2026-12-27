@@ -13,6 +13,10 @@
   justify-content: flex-end;
   padding: calc(var(--header) + 3rem) var(--gutter) clamp(24px, 4.5svh, 64px);
 }
+#our-work {
+  min-height: calc(100svh - var(--header));
+  padding-top: clamp(48px, 8svh, 110px);
+}
 .pw-stills,
 .pj-hero .scene,
 .pw-hero::after,
@@ -72,7 +76,7 @@
 .pw-lead {
   margin-bottom: clamp(32px, 7svh, 96px);
 }
-.pw-lead h1 span:first-child {
+.pw-label span:first-child {
   margin: 0 1em;
 }
 .pw-lead .headline {

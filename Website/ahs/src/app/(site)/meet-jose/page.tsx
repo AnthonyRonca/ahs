@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { JoseFilm } from "@/components/jose-film";
+import { GetStartedLink } from "@/features/inquiry/get-started-link";
 export const metadata = {
   title: "Meet Jose Lopez",
   description:
@@ -78,9 +78,7 @@ export default function MeetJose() {
               <p>{answer}</p>
             </details>
           ))}
-          <Link className="btn light" href="/get-started">
-            Let’s Get Started
-          </Link>
+          <GetStartedLink className="btn light" />
         </div>
       </section>
     </>

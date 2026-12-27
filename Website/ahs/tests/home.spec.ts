@@ -158,14 +158,32 @@ test("Follow the build opens the staircase story and links back to the reveal", 
   await expect(page.getByRole("slider", { name: /staircase/ })).toBeInViewport();
 });
 
-test("the third homepage section starts the survey with the selected room", async ({ page }) => {
+test("the homepage gallery opens the selected project after Services", async ({ page }) => {
   await page.goto("/");
-  const prompt = page.locator("#opening + #services + #invitation");
-  await expect(
-    prompt.getByRole("heading", { name: "What are you looking to improve?" }),
-  ).toBeVisible();
-  await prompt.getByRole("link", { name: "Bathroom", exact: true }).click();
-  await expect(page).toHaveURL("/get-started?room=bathroom");
+  const gallery = page.locator("#opening + #services + #our-work");
+  await expect(page.locator("main [data-hero]")).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByText("What are you looking to improve?")).toHaveCount(0);
+  await expect(page.locator(".pw-tour")).toHaveCount(0);
+  await expect(gallery.locator("h2")).toHaveText("Three seats at the counter");
+  await gallery.getByRole("button", { name: "04 Outdoor kitchens" }).click();
+  await expect(gallery.locator("h2")).toHaveText("From framing to finished grill");
+  await expect(page).toHaveURL("/");
+  await gallery.getByRole("link", { name: "Step inside" }).click();
+  await expect(page).toHaveURL("/our-work?room=outdoor&project=outdoor-kitchen#project-details");
+  await expect(page.locator("#project-details")).toBeInViewport();
+  await expect(page.locator("#project-details h3")).toHaveText("Fitting the frame");
+});
+
+test("Get Started opens the room question before the project scope", async ({ page }) => {
+  await page.goto("/");
+  const mobile = (page.viewportSize()?.width ?? 0) <= 760;
+  await page.locator(mobile ? "#opening .hero-inquiry" : "#mast .mast-action").click();
+  await expect(page).toHaveURL("/get-started");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "What are you looking to improve?",
+  );
+  await page.getByRole("button", { name: "Bathroom", exact: true }).click();
   await expect(page.getByRole("button", { name: "Redo the entire space" })).toBeVisible();
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(page.getByRole("button", { name: "Bathroom", exact: true })).toHaveAttribute(
@@ -317,13 +335,11 @@ test("a room follows the homeowner from services to the gallery and into the que
   await expect(page.locator("#svc-heading")).toBeInViewport();
   await expect(room).toContainText("Kitchen renovations");
   await page.locator(".svc-actions").getByRole("link", { name: "Let’s Get Started" }).click();
-  await expect(page).toHaveURL("/get-started?room=kitchen");
+  await expect(page).toHaveURL("/get-started");
+  const kitchen = page.getByRole("button", { name: "Kitchen", exact: true });
+  await expect(kitchen).toHaveAttribute("aria-pressed", "true");
+  await kitchen.click();
   await expect(page.getByRole("button", { name: "Redo the entire space" })).toBeVisible();
-  await page.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Kitchen", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
 });
 
 test("a direct inquiry can close a dialog without leaving the form", async ({ page }) => {
@@ -342,6 +358,11 @@ test("a direct inquiry can close a dialog without leaving the form", async ({ pa
   await expect(headerAction).toBeVisible({ visible: !mobile });
   await expect(heroAction).toBeVisible({ visible: mobile });
   await (mobile ? heroAction : headerAction).click();
+  const kitchen = page.getByRole("button", { name: "Kitchen", exact: true });
+  await expect(kitchen).toHaveAttribute("aria-pressed", "true");
+  await kitchen.click();
+  await expect(page.getByRole("button", { name: "Redo the entire space" })).toBeVisible();
+  await page.reload();
   await expect(page.getByRole("button", { name: "Redo the entire space" })).toBeVisible();
 });
 

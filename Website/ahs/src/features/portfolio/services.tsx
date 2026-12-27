@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Accordion } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { services } from "@/content/projects";
+import { GetStartedLink } from "@/features/inquiry/get-started-link";
 import { HousePlan } from "./house-plan";
 
 function Arrow() {
@@ -187,9 +188,7 @@ export function ServiceIndex({ room }: { room?: string }) {
               <p>{chosen.description}</p>
             </div>
             <div className="svc-actions">
-              <Link className="btn" href={`/get-started?room=${chosen.id}`}>
-                Let’s Get Started
-              </Link>
+              <GetStartedLink className="btn" room={chosen.id} />
               <Link className="text-link" href={`/our-work?room=${chosen.id}`}>
                 See our work <Arrow />
               </Link>

@@ -4,8 +4,8 @@ import { staircasePhotos } from "@/content/staircase";
 import { Hero } from "@/features/home/hero";
 import { StaircaseGallery } from "@/features/home/staircase-gallery";
 import { Comparison, Neighbors } from "@/features/home/story";
+import { Gallery } from "@/features/portfolio/gallery";
 import { ServiceIndex } from "@/features/portfolio/services";
-import { roomNames } from "@/lib/inquiry";
 
 const buildStages = [staircasePhotos.paneling, staircasePhotos.lowerFlight, staircasePhotos.rails];
 
@@ -14,22 +14,7 @@ export default function Home() {
     <>
       <Hero />
       <ServiceIndex />
-      <section id="invitation">
-        <div className="invite-copy">
-          <div className="scene pendant-install" aria-hidden="true" />
-          <h2 className="headline">Let’s Get Started</h2>
-          <p>Tell us about your project</p>
-        </div>
-        <div className="invite-choices">
-          <p className="eyebrow">01 &nbsp; / &nbsp; 07</p>
-          <h3>What are you looking to improve?</h3>
-          {Object.entries(roomNames).map(([id, name]) => (
-            <Link key={id} href={`/get-started?room=${id}`}>
-              {name}
-            </Link>
-          ))}
-        </div>
-      </section>
+      <Gallery home />
       <section id="compare" className="feature">
         <p className="eyebrow">Our Work &nbsp; / &nbsp; Las Vegas</p>
         <div className="feature-title">

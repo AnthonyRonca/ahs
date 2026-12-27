@@ -364,8 +364,7 @@ html:has(.menu-on) {
   font-size: clamp(34px, min(5vw, 7.8dvh), 90px);
   padding-block: 0.12em;
 }
-.menu-links a::after,
-.invite-choices a::after {
+.menu-links a::after {
   content: "";
   width: 0.5em;
   height: 0.5em;
@@ -706,13 +705,10 @@ html:has(.menu-on) {
 .project-caption .headline {
   margin: 0.34em 0 0.24em;
 }
-.project-caption p:where(:not(.eyebrow)),
-.invite-copy p {
+.project-caption p:where(:not(.eyebrow)) {
   font-size: clamp(18px, 1.84vw, 32px);
   letter-spacing: -0.02em;
   line-height: 1.42;
-}
-.project-caption p:where(:not(.eyebrow)) {
   max-width: 45ch;
   text-wrap: balance;
   margin: 0 auto 0.72em;
@@ -906,77 +902,6 @@ html:has(.menu-on) {
 .neighborhood [data-neighbor="2"] {
   left: 78%;
   top: 79%;
-}
-/* Let’s Get Started */
-#invitation {
-  display: grid;
-  grid-template-columns: 47% 53%;
-  min-height: clamp(500px, 52vw, 93vh);
-  background: var(--charcoal);
-  color: var(--ivory);
-}
-.invite-copy,
-.invite-choices {
-  display: flex;
-  align-items: flex-start;
-  flex-direction: column;
-  justify-content: center;
-  padding: 7vw var(--gutter);
-}
-.invite-copy {
-  position: relative;
-  isolation: isolate;
-}
-.invite-copy .scene,
-.invite-copy::before {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-}
-.invite-copy::before {
-  content: "";
-  background: linear-gradient(#160c055e, #190e07b0 45%, #120903d1);
-  z-index: -1;
-}
-.invite-copy .headline {
-  font-size: clamp(40px, 4.9vw, 92px);
-}
-.invite-copy p {
-  margin: 1em 0 0;
-}
-.invite-choices .eyebrow {
-  color: var(--brass);
-}
-.invite-choices h3 {
-  font: 700 clamp(28px, 3.4vw, 64px) / 1.08 var(--display);
-  letter-spacing: -0.04em;
-  margin: 0.6em 0 0.45em;
-  max-width: 20ch;
-}
-.invite-choices a {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  justify-content: space-between;
-  gap: 8px;
-  border-bottom: var(--light-rule);
-  padding: 0.65em 0;
-  font-size: clamp(18px, 1.8vw, 36px);
-  letter-spacing: -0.018em;
-  transition: color 0.2s;
-}
-.invite-choices a::after {
-  opacity: 1;
-  transform: rotate(45deg);
-  color: var(--brass);
-  width: 0.86em;
-  height: 0.86em;
-}
-.invite-choices a:hover {
-  color: var(--brass);
-}
-.invite-choices a:hover::after {
-  transform: translateX(5px) rotate(45deg);
 }
 /* Colophon */
 #base {
@@ -1279,15 +1204,8 @@ html:has(.menu-on) {
     top: 4%;
     font-size: 10px;
   }
-  #invitation {
-    grid-template-columns: 1fr;
-  }
   .scene.pendant-install::before {
     background-position: 50% 39%;
-  }
-  .invite-copy,
-  .invite-choices {
-    padding: 54px var(--gutter);
   }
   .neighbor-layout {
     grid-template-columns: 100%;
@@ -1317,12 +1235,6 @@ html:has(.menu-on) {
   }
   .neighborhood button {
     width: 44px;
-  }
-  .invite-copy p {
-    max-width: 32ch;
-  }
-  .invite-choices a {
-    min-height: 55px;
   }
   .base-signature {
     grid-column: 1 / -1;

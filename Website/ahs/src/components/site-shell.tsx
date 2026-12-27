@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { navigation, pages, serviceLinks, servicesOverview } from "@/content/navigation";
 import { captureAttribution } from "@/features/inquiry/attribution";
+import { GetStartedLink } from "@/features/inquiry/get-started-link";
 import { Wordmark } from "./wordmark";
 
 const previews = [...navigation, ...serviceLinks];
@@ -115,13 +116,7 @@ export function SiteShell({ children, footer }: { children: ReactNode; footer: R
             <span className="eyebrow">Close</span>
           </button>
           <Wordmark onClick={() => choose("/")} />
-          <Link
-            className="btn light mast-action"
-            href="/get-started"
-            onClick={() => setMenu("closed")}
-          >
-            Let’s Get Started
-          </Link>
+          <GetStartedLink className="btn light mast-action" onClick={() => setMenu("closed")} />
         </div>
         <nav id="explore" aria-label="Main navigation" hidden={!open}>
           <div className="menu-copy">
