@@ -426,16 +426,16 @@ test("the hero wraps both ways and stays paused under reduced motion", async ({ 
   const play = hero.getByRole("button", { name: "Play motion" });
   await expect(heading).toBeInViewport();
   await expect(play).toBeVisible();
-  await expect(counter).toHaveText(/01\s*09/);
+  await expect(counter).toHaveText(/01\s*08/);
 
   await hero.getByRole("button", { name: "Previous slide" }).click();
-  await expect(current).toHaveAttribute("src", /09-pool-terrace/);
-  await expect(counter).toHaveText(/09\s*09/);
+  await expect(current).toHaveAttribute("src", /08-freestanding-bath/);
+  await expect(counter).toHaveText(/08\s*08/);
   await expect(play).toBeVisible();
 
   await hero.getByRole("button", { name: "Next slide" }).click();
-  await expect(current).toHaveAttribute("src", /01-white-kitchen/);
-  await expect(counter).toHaveText(/01\s*09/);
+  await expect(current).toHaveAttribute("src", /07-curved-iron/);
+  await expect(counter).toHaveText(/01\s*08/);
   await expect(play).toBeVisible();
   await expect(current).toHaveCSS("animation-name", "none");
 
@@ -443,7 +443,7 @@ test("the hero wraps both ways and stays paused under reduced motion", async ({ 
   await expect(page).toHaveURL("/our-work");
 });
 
-test("the portfolio loads one crop per photo and loops back to the kitchen", async ({
+test("the portfolio loads one crop per photo and loops back to the staircase", async ({
   page,
   isMobile,
 }) => {
@@ -457,26 +457,35 @@ test("the portfolio loads one crop per photo and loops back to the kitchen", asy
   const current = page.locator("#opening .current img");
   const queued = page.locator("#opening .queued");
   const visibleSource = () => current.evaluate((img: HTMLImageElement) => img.currentSrc);
-  await expect.poll(visibleSource).toContain(`/hero/01-white-kitchen-${crop}.webp`);
+  const order = [
+    "07-curved-iron",
+    "09-pool-terrace",
+    "01-white-kitchen",
+    "02-waterfall-island",
+    "03-two-tone-kitchen",
+    "04-espresso-kitchen",
+    "06-paneled-stair",
+    "08-freestanding-bath",
+  ];
+  await expect.poll(visibleSource).toContain(`/hero/${order[0]}-${crop}.webp`);
   await expect(queued).toHaveAttribute("data-ready", "true");
   expect(requests.size).toBe(2);
   await page.getByRole("button", { name: "Play motion" }).click();
-  for (let index = 1; index <= 9; index++) {
-    await expect.poll(visibleSource).toContain(`/hero/0${index}-`);
+  for (const id of order) {
+    await expect.poll(visibleSource).toContain(`/hero/${id}-${crop}.webp`);
     await expect(queued).toHaveCSS("animation-name", "dissolve");
     await queued.evaluate((picture) => {
       for (const animation of picture.getAnimations()) animation.finish();
     });
   }
-  await expect.poll(visibleSource).toContain(`/hero/01-white-kitchen-${crop}.webp`);
-  expect(requests.size).toBe(9);
-  for (const path of requests) expect(path.endsWith(`-${crop}.webp`)).toBe(true);
+  await expect.poll(visibleSource).toContain(`/hero/${order[0]}-${crop}.webp`);
+  expect(requests.size).toBe(order.length);
 
   await page.getByRole("button", { name: "Pause motion" }).click();
   await expect(queued).toHaveCSS("animation-play-state", "paused");
   await page.setViewportSize(isMobile ? { width: 844, height: 390 } : { width: 390, height: 844 });
   const rotated = isMobile ? "desktop" : "mobile";
-  await expect.poll(visibleSource).toContain(`/hero/01-white-kitchen-${rotated}.webp`);
+  await expect.poll(visibleSource).toContain(`/hero/${order[0]}-${rotated}.webp`);
 });
 
 test("the unobstructed hero remembers pause when returning home", async ({ page }) => {
