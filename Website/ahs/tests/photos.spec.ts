@@ -1,4 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
+import { projects } from "../src/content/portfolio";
 
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
@@ -58,25 +59,40 @@ test("Meet Jose keeps the grinder hero and family dinner story", async ({ page }
   }
 });
 
-const tours = {
-  kitchen: ["03a-01", "03a-03", "03a-05"],
-  bathroom: ["12-07", "12-03"],
-  interior: ["03c-07", "03c-09"],
-  outdoor: ["01-03", "01-09"],
-};
+test("the project picker opens a second kitchen and keeps it on reload", async ({ page }) => {
+  await page.goto("/our-work?room=kitchen");
+  const picker = page.getByRole("combobox", { name: "Choose a project" });
+  await expect(picker.locator("option")).toHaveCount(15);
+  await picker.selectOption({ label: "Four seats around one corner" });
+  await expect(page).toHaveURL("/our-work?room=kitchen&project=white-kitchen");
+  await page.reload();
+  await expect(page.locator(".pw-lead h2")).toHaveText("Four seats around one corner");
+  await expect(page.locator(".pw-stills img")).toHaveAttribute("src", "/projects/03a-06.webp");
+  await page.getByRole("button", { name: "Next project" }).click();
+  await expect(page.locator(".pw-lead h2")).toHaveText("Taking out the raised bar");
+  await expect(page.locator(".pw-count")).toHaveText("01 of 03");
+});
 
-for (const [room, photos] of Object.entries(tours)) {
-  test(`the ${room} tour cycles through distinct photos and returns to the start`, async ({
-    page,
-  }) => {
-    await page.goto(`/our-work?room=${room}`);
-    await expectPhoto(page.locator(".pw-stills .pw-on"), `/images/services/${room}-`);
+for (const project of projects) {
+  test(`the ${project.id} tour shows its photos in order and wraps`, async ({ page }) => {
+    await page.goto(`/our-work?room=${project.room}&project=${project.id}`);
+    await expect(page.locator(".pw-lead h2")).toHaveText(project.title);
+    await expect(page.locator(".pw-stills img")).toHaveAttribute(
+      "src",
+      project.shots[project.cover].src,
+    );
     await page.getByRole("button", { name: "Step inside" }).click();
-    const detail = page.locator(".pw-monitor .pw-shot");
-    for (const id of photos) {
-      await expectPhoto(detail, `/projects/${id}.webp`);
+    await expect(page.locator(".pw-intro")).toHaveText(project.intro);
+    const detail = page.locator(".pw-monitor img");
+    for (const photo of project.shots) {
+      await expect(detail).toHaveAttribute("src", photo.src);
+      await expect(detail).toHaveAttribute("alt", photo.alt);
+      await expect
+        .poll(() => detail.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+      await expect(page.locator(".pw-copy p")).toHaveText(photo.text);
       await page.getByRole("button", { name: "Next detail" }).click();
     }
-    await expectPhoto(detail, `/projects/${photos[0]}.webp`);
+    await expect(detail).toHaveAttribute("src", project.shots[0].src);
   });
 }

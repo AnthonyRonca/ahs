@@ -1,7 +1,9 @@
 "use client";
+
+import Image from "next/image";
 import Link from "next/link";
 import { type KeyboardEvent, type TouchEvent, useRef, useState } from "react";
-import { projects } from "@/content/projects";
+import { projects, rooms } from "@/content/portfolio";
 
 function Arrow({ direction }: { direction: "next" | "prev" | "down" }) {
   return (
@@ -35,12 +37,14 @@ function useNavigation(advance: (offset: number) => void) {
   const start = useRef<{ x: number; y: number } | null>(null);
   return {
     onKeyDown(event: KeyboardEvent) {
+      if (event.target instanceof HTMLSelectElement) return;
       if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
         event.preventDefault();
         advance(event.key === "ArrowRight" ? 1 : -1);
       }
     },
     onTouchStart(event: TouchEvent) {
+      if (event.target instanceof HTMLSelectElement) return;
       const point = event.touches[0];
       start.current = event.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
     },
@@ -55,33 +59,46 @@ function useNavigation(advance: (offset: number) => void) {
   };
 }
 
-export function Gallery({ room }: { room: string }) {
-  const [active, setActive] = useState(
-    Math.max(
-      0,
-      projects.findIndex((p) => p.room === room),
-    ),
-  );
+const roomGroups = Object.entries(rooms).map(([room, label]) => ({
+  room,
+  label,
+  entries: projects.map((project, i) => ({ project, i })).filter((p) => p.project.room === room),
+}));
+
+function numberLabel(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+export function Gallery({ room, projectId }: { room: string; projectId: string }) {
+  const [active, setActive] = useState(() => {
+    const requested = projects.findIndex((item) => item.id === projectId);
+    if (requested >= 0) return requested;
+    return Math.max(0, projects.findIndex((item) => item.room === room));
+  });
   const [preview, setPreview] = useState<number | null>(null);
   const [shot, setShot] = useState(0);
   const tour = useRef<HTMLElement>(null);
   const index = preview ?? active;
+  const featured = projects[index];
+  const cover = featured.shots[featured.cover];
   const project = projects[active];
-  const shots = project.shots;
-  const [scene, title, description] = shots[shot];
+  const detail = project.shots[shot];
+
   function select(i: number) {
     setActive(i);
     setPreview(null);
     setShot(0);
     const url = new URL(window.location.href);
     url.searchParams.set("room", projects[i].room);
+    url.searchParams.set("project", projects[i].id);
     window.history.replaceState(null, "", url);
   }
   function advanceProject(offset: number) {
     select((active + offset + projects.length) % projects.length);
   }
   function advanceShot(offset: number) {
-    setShot((shot + offset + shots.length) % shots.length);
+    const size = project.shots.length;
+    setShot((current) => (current + offset + size) % size);
   }
   const heroControls = useNavigation(advanceProject);
   const tourControls = useNavigation(advanceShot);
@@ -100,17 +117,35 @@ export function Gallery({ room }: { room: string }) {
         aria-roledescription="carousel"
         {...heroControls}
       >
-        <div className="pw-stills" aria-hidden="true">
-          {projects.map((item, i) => (
-            <div className={`scene ${item.room} ${index === i ? "pw-on" : ""}`} key={item.room} />
-          ))}
+        <div className="pw-stills">
+          <Image key={cover.src} src={cover.src} alt="" fill unoptimized loading="eager" />
         </div>
         <div className="pw-lead">
-          <h1 className="eyebrow">
-            Our work <span>/</span> <span className="pw-area">{projects[index].name}</span>
-          </h1>
+          <div className="pw-row">
+            <h1 className="eyebrow">
+              Our work <span>/</span> <span className="pw-area">{rooms[featured.room]}</span>
+            </h1>
+            <label className="pw-picker eyebrow">
+              {numberLabel(index + 1)} of {projects.length} <Arrow direction="down" />
+              <select
+                aria-label="Choose a project"
+                value={active}
+                onChange={(event) => select(Number(event.target.value))}
+              >
+                {roomGroups.map(({ room, label, entries }) => (
+                  <optgroup key={room} label={label}>
+                    {entries.map(({ project, i }) => (
+                      <option key={project.id} value={i}>
+                        {project.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          </div>
           <h2 className="headline" aria-live="polite">
-            {projects[index].title}
+            {featured.title}
           </h2>
           <div className="pw-row">
             <button type="button" className="pw-enter text-link" onClick={enter}>
@@ -120,21 +155,21 @@ export function Gallery({ room }: { room: string }) {
           </div>
         </div>
         <nav className="pw-projects" aria-label="Choose a room">
-          {projects.map(({ room, name }, i) => (
+          {roomGroups.map(({ room, label, entries }, i) => (
             <button
               key={room}
               type="button"
-              aria-pressed={i === active}
+              aria-pressed={room === project.room}
               // Enter can fire under a stationary cursor when arriving from Services.
               onPointerMove={(e) => {
-                if (e.pointerType === "mouse" && preview !== i) setPreview(i);
+                if (e.pointerType === "mouse" && room !== project.room) setPreview(entries[0].i);
               }}
               onPointerLeave={() => setPreview(null)}
-              onClick={() => select(i)}
-              className={i === index ? "pw-on" : undefined}
+              onClick={() => select(entries[0].i)}
+              className={room === featured.room ? "pw-on" : undefined}
             >
-              <span className="eyebrow">0{i + 1}</span>
-              {name}
+              <span className="eyebrow">{numberLabel(i + 1)}</span>
+              {label}
             </button>
           ))}
         </nav>
@@ -147,22 +182,31 @@ export function Gallery({ room }: { room: string }) {
         ref={tour}
         {...tourControls}
       >
-        <div className="pw-monitor" role="img" aria-label={`${title} ${description}`}>
-          <div key={scene} className={`scene pw-shot ${scene}`} />
+        <div className="pw-monitor">
+          <Image
+            key={detail.src}
+            className="pw-shot"
+            src={detail.src}
+            alt={detail.alt}
+            fill
+            unoptimized
+            draggable={false}
+          />
         </div>
         <div className="pw-caption">
+          <p className="pw-intro">{project.intro}</p>
           <div className="pw-row">
             <span className="eyebrow">
-              Project details <span>/</span>{" "}
+              Photo <span>/</span>{" "}
               <span className="pw-count">
-                0{shot + 1} of 0{shots.length}
+                {numberLabel(shot + 1)} of {numberLabel(project.shots.length)}
               </span>
             </span>
             <Controls what="detail" advance={advanceShot} />
           </div>
           <div className="pw-copy" aria-live="polite" aria-atomic="true">
-            <h3 className="headline">{title}</h3>
-            <p>{description}</p>
+            <h3 className="headline">{detail.title}</h3>
+            <p>{detail.text}</p>
           </div>
           <Link
             href={`/services?room=${project.room}#svc-explorer`}

@@ -297,18 +297,18 @@ test("a room follows the homeowner from services to the gallery and into the que
   await page.getByRole("link", { name: "See our work" }).click();
   await expect(page).toHaveURL("/our-work?room=outdoor");
   await checkHero(page);
-  await expect(page.locator(".pw-lead")).toContainText("Supper outside.");
+  await expect(page.locator(".pw-lead")).toContainText("From framing to finished grill");
   if (!isMobile) {
     const kitchens = page.getByRole("button", { name: "01 Kitchens" });
     await kitchens.dispatchEvent("pointerover", { pointerType: "mouse" });
-    await expect(page.locator(".pw-lead")).toContainText("Supper outside.");
+    await expect(page.locator(".pw-lead")).toContainText("From framing to finished grill");
     await kitchens.hover();
-    await expect(page.locator(".pw-lead")).toContainText("A seat for everyone.");
+    await expect(page.locator(".pw-lead")).toContainText("Three seats at the counter");
     await page.mouse.move(0, 0);
-    await expect(page.locator(".pw-lead")).toContainText("Supper outside.");
+    await expect(page.locator(".pw-lead")).toContainText("From framing to finished grill");
   }
   await page.getByRole("button", { name: "Next project" }).click();
-  await expect(page.locator(".pw-lead")).toContainText("A seat for everyone.");
+  await expect(page.locator(".pw-lead")).toContainText("Three seats at the counter");
   await page.getByRole("button", { name: "Step inside" }).click();
   await page.getByRole("button", { name: "Next detail" }).click();
   await expect(page.locator(".pw-count")).toContainText("02 of");
