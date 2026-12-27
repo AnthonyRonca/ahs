@@ -24,6 +24,7 @@ export function SiteShell({ children, footer }: { children: ReactNode; footer: R
   const pageIndex = navigation.findIndex((page) => page.href === preview.href);
   const onServices = pathname === servicesOverview.href;
   const [over, setOver] = useState(true);
+  const [compact, setCompact] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const serviceToggle = useRef<HTMLButtonElement>(null);
   const allServices = useRef<HTMLAnchorElement>(null);
@@ -34,6 +35,8 @@ export function SiteShell({ children, footer }: { children: ReactNode; footer: R
     setMenu("closed");
     const hero = main.current?.querySelector("[data-hero]");
     const sync = () => {
+      // The mast shrinks before the hero leaves view. Keep playback independent.
+      setCompact(window.scrollY >= 32);
       const height = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
       setOver((hero?.getBoundingClientRect().bottom ?? 0) > height + 2);
     };
@@ -98,7 +101,11 @@ export function SiteShell({ children, footer }: { children: ReactNode; footer: R
       <a className="skip" href="#main" hidden={open}>
         Skip to content
       </a>
-      <header id="mast" className={`${over ? "over" : ""} ${open ? "menu-on" : ""}`}>
+      <header
+        id="mast"
+        data-compact={compact || undefined}
+        className={`${over ? "over" : ""} ${open ? "menu-on" : ""}`}
+      >
         <div className="mast-inner">
           <button
             type="button"

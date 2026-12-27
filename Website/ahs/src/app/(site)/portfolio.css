@@ -14,7 +14,7 @@
   padding: calc(var(--header) + 3rem) var(--gutter) clamp(24px, 4.5svh, 64px);
 }
 #our-work {
-  min-height: calc(100svh - var(--header));
+  min-height: calc(100svh - var(--compact-header));
   padding-top: clamp(48px, 8svh, 110px);
 }
 .pw-stills,
@@ -154,7 +154,7 @@
 .pj-story,
 .pj-advice {
   display: grid;
-  grid-template-columns: 54% 46%;
+  grid-template-columns: var(--split-columns);
   color: var(--charcoal);
   background: var(--ivory);
 }
@@ -224,7 +224,7 @@
 /* Meet Jose */
 .pj-hero {
   display: grid;
-  grid-template-columns: 51% auto;
+  grid-template-columns: var(--split-columns);
   align-items: center;
   padding: var(--hero-header) var(--gutter) 0;
 }
@@ -245,9 +245,6 @@
 .pj-lead .text-link {
   gap: 0.8em;
 }
-.pj-story {
-  grid-template-columns: 46% 54%;
-}
 .pj-words h2 {
   margin-top: 0.44em;
 }
@@ -258,7 +255,6 @@
   min-height: 100%;
 }
 .pj-advice {
-  grid-template-columns: 46% 54%;
   padding: clamp(64px, 8vw, 170px) var(--gutter);
   background: var(--charcoal);
   color: var(--ivory);
@@ -266,9 +262,6 @@
 .pj-advice .eyebrow {
   color: var(--brass);
   margin-bottom: 1.6em;
-}
-.pj-topics {
-  padding-left: 1vw;
 }
 .pj-topics details {
   border-bottom: 1px solid #bc944c80;
@@ -308,10 +301,6 @@
 }
 
 @media (max-width: 950px) {
-  .pw-tour,
-  .pj-story {
-    grid-template-columns: 1fr 1fr;
-  }
   .pw-caption,
   .pj-words {
     padding-inline: 4.5vw;
@@ -370,9 +359,6 @@
   }
   .pj-advice .headline {
     margin-bottom: 0.82em;
-  }
-  .pj-topics {
-    padding: 0;
   }
   .pj-topics summary {
     gap: 1em;
@@ -434,7 +420,7 @@
 @media (min-width: 761px) and (orientation: landscape) {
   .pw-hero[data-portrait] {
     display: grid;
-    grid-template-columns: 49% 1fr clamp(112px, 11vw, 180px);
+    grid-template-columns: var(--split-columns);
     grid-template-rows: 1fr auto;
     row-gap: clamp(16px, 4svh, 48px);
   }
@@ -444,6 +430,7 @@
   .pw-hero[data-portrait] .pw-stills {
     position: relative;
     grid-area: 1 / 2;
+    margin-right: clamp(112px, 11vw, 180px);
     z-index: auto;
   }
   .pw-hero[data-portrait] .pw-stills img {

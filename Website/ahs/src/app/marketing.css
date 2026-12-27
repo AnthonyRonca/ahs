@@ -5,7 +5,9 @@
   --script:
     SignPainter, "SignPainter-HouseScript", "Brush Script MT", "URW Chancery L", Georgia, serif;
   --gutter: clamp(22px, 5.4vw, 112px);
+  --split-columns: repeat(2, minmax(0, 1fr));
   --header: clamp(80px, 6.8vw, 110px);
+  --compact-header: 64px;
   --hero-header: calc(var(--header) * 1.23);
   --rule: 1px solid #74442442;
   --light-rule: 1px solid #ecdcc441;
@@ -13,7 +15,7 @@
   --mast-height: var(--header);
 }
 html:has(.marketing) {
-  scroll-padding-top: var(--header);
+  scroll-padding-top: var(--compact-header);
 }
 html:has(.menu-on) {
   overflow: hidden;
@@ -244,10 +246,13 @@ html:has(.menu-on) {
   z-index: 2;
   padding: 0 calc(var(--gutter) * 0.76);
   background: var(--charcoal);
-  transition: height 0.38s;
+  transition: height 0.2s ease-out;
 }
 #mast.over {
   --bar-height: var(--hero-header);
+}
+#mast[data-compact] {
+  --bar-height: var(--compact-header);
 }
 .brand {
   position: absolute;
@@ -256,22 +261,26 @@ html:has(.menu-on) {
   transform: translate(-50%, -50%);
   transition:
     opacity 0.36s,
-    width 0.36s;
+    width 0.2s ease-out;
   display: block;
-  width: calc(var(--header) * 2.22);
+  width: calc(var(--bar-height) * 2.22);
   filter: drop-shadow(0 2px 7px #160d07a6);
 }
 .brand img {
   width: 100%;
-}
-#mast.over .brand {
-  width: calc(var(--bar-height) * 2.22);
 }
 #mast .brand:focus-visible {
   opacity: 1;
 }
 .mast-action {
   white-space: nowrap;
+}
+@media (min-width: 761px) {
+  #mast[data-compact] .mast-action {
+    min-height: 44px;
+    padding: 0.62em 1.1em;
+    font-size: 16px;
+  }
 }
 .nav-switch {
   height: 48px;
@@ -319,7 +328,7 @@ html:has(.menu-on) {
   position: fixed;
   inset: var(--bar-height) 0 0;
   display: grid;
-  grid-template-columns: 49% 51%;
+  grid-template-columns: var(--split-columns);
   grid-template-rows: minmax(0, 1fr);
   background: var(--charcoal);
   animation: menu-in 0.24s ease-out;
@@ -827,9 +836,11 @@ html:has(.menu-on) {
 }
 .neighbor-layout {
   display: grid;
-  grid-template-columns: 58% 37%;
-  gap: 5%;
+  grid-template-columns: var(--split-columns);
   align-items: center;
+}
+.story {
+  padding-right: var(--gutter);
 }
 .story .eyebrow {
   color: var(--walnut);
@@ -1048,6 +1059,7 @@ html:has(.menu-on) {
 @media (max-width: 760px) {
   :root {
     --header: 74px;
+    --compact-header: 56px;
     --hero-header: 80px;
     --gutter: 6vw;
   }
@@ -1070,15 +1082,29 @@ html:has(.menu-on) {
   .hamburger {
     width: 24px;
   }
-  .brand,
-  #mast.over .brand {
+  .brand {
     width: min(46vw, 174px);
   }
-  :where(#mast:not(.question-header)) .mast-action {
+  .marketing #mast {
+    --action-width: clamp(92px, 26vw, 116px);
+  }
+  .marketing .brand {
+    max-width: calc(92vw - 2 * (var(--action-width) + 8px));
+  }
+  #mast[data-compact] .brand {
+    width: calc(var(--bar-height) * 2.22);
+  }
+  /* On the opening screen the full-width hero link takes the mast link's place. */
+  .marketing:has(#opening) #mast:not([data-compact], .menu-on) .brand {
+    max-width: none;
+  }
+  .marketing:has(#opening) #mast:not([data-compact], .menu-on) .mast-action {
     display: none;
   }
-  .hero-inquiry {
+  #mast:not([data-compact], .menu-on) ~ main .hero-inquiry {
     display: inline-flex;
+  }
+  .hero-inquiry {
     position: absolute;
     inset: calc(100% + 16px) 0 auto;
     font-size: 19px;
@@ -1086,9 +1112,10 @@ html:has(.menu-on) {
     pointer-events: auto;
   }
   .mast-action {
-    font-size: clamp(12px, 3.2vw, 16px);
-    min-height: 40px;
-    padding: 0.85em 0.77em;
+    width: var(--action-width);
+    font-size: clamp(13px, 3.5vw, 16px);
+    min-height: 44px;
+    padding: 0 6px;
   }
   #explore {
     grid-template-columns: minmax(0, 1fr);
@@ -1210,6 +1237,9 @@ html:has(.menu-on) {
   .neighbor-layout {
     grid-template-columns: 100%;
     gap: 36px;
+  }
+  .story {
+    padding-right: 0;
   }
   .story blockquote {
     font-size: clamp(26px, 6.75vw, 40px);
@@ -1447,9 +1477,4 @@ html:has(.menu-on) {
 }
 .marketing .story-actions button {
   text-align: center;
-}
-@media (max-width: 360px) {
-  .mast-action {
-    padding-inline: 0.65em;
-  }
 }

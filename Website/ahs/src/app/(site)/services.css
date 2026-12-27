@@ -1,11 +1,9 @@
 .svc-index,
 .svc-explorer {
   display: grid;
+  grid-template-columns: var(--split-columns);
   background: var(--charcoal);
   color: var(--ivory);
-}
-.svc-index {
-  grid-template-columns: 54% 46%;
 }
 .svc-index:not([data-hero]) {
   min-height: clamp(520px, 55vw, 94svh);
@@ -85,10 +83,9 @@
 }
 
 .svc-explorer {
-  grid-template-columns: 51% 49%;
   grid-template-rows: auto auto;
 
-  min-height: calc(100dvh - var(--header));
+  min-height: calc(100dvh - var(--compact-header));
   outline: none;
   color: var(--charcoal);
   background: var(--ivory);
@@ -305,7 +302,7 @@
 @media (orientation: landscape) and (max-height: 600px),
   (orientation: landscape) and (max-width: 800px) {
   .svc-index[data-hero] {
-    grid-template-columns: 54% 46%;
+    grid-template-columns: var(--split-columns);
   }
   .svc-index[data-hero] .svc-list {
     padding-block: 2vh;

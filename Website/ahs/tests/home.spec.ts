@@ -39,6 +39,53 @@ async function checkHero(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 }
 
+test("the mast shrinks on scroll and keeps Get Started in view", async ({ page }) => {
+  await page.goto("/");
+  await checkHero(page);
+  const mobile = (page.viewportSize()?.width ?? 0) <= 760;
+  const bar = page.locator("#mast .mast-inner");
+  const fullHeight = await bar.evaluate((el) => getComputedStyle(el).height);
+  const action = bar.locator(".mast-action");
+  const heroAction = page.locator("#opening .hero-inquiry");
+  const compactHeight = mobile ? "56px" : "64px";
+
+  await page.evaluate(() => window.scrollTo({ top: 64, behavior: "instant" }));
+  await expect(bar).toHaveCSS("height", compactHeight);
+  await expect(page.locator("#mast")).toHaveClass(/over/);
+  await expect(action).toHaveAccessibleName("Get Started");
+  await expect(action).toBeInViewport({ ratio: 1 });
+  await expect(heroAction).toBeHidden();
+  await checkWordmark(page);
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(bar).toHaveCSS("height", fullHeight);
+  await expect(mobile ? heroAction : action).toBeInViewport({ ratio: 1 });
+  await page.getByRole("button", { name: "Scroll to our services" }).click();
+  await expect(page.locator("#mast")).not.toHaveClass(/over/);
+  await expect(bar).toHaveCSS("height", compactHeight);
+  await expect(action).toBeInViewport({ ratio: 1 });
+  await action.click();
+  await expect(page).toHaveURL("/get-started");
+});
+
+test("desktop photo and text sections share the viewport center", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Phone layouts stack the panels.");
+  for (const [path, panels] of [
+    ["/", ["#services .svc-photos", ".neighborhood"]],
+    ["/services", ["#services .svc-photos", "#svc-explorer .svc-photos"]],
+    ["/our-work", [".pw-caption"]],
+    ["/meet-jose", [".pj-lead", ".pj-story .scene", ".pj-topics"]],
+  ] as const) {
+    await page.goto(path);
+    for (const panel of panels) {
+      const offset = await page.locator(panel).evaluate((el) => {
+        return el.getBoundingClientRect().left - document.documentElement.clientWidth / 2;
+      });
+      expect(Math.abs(offset), `${path} ${panel}`).toBeLessThan(1);
+    }
+  }
+});
+
 test("home, comparison and neighborhood stories are interactive with reduced motion", async ({
   page,
 }) => {
