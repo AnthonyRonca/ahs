@@ -1,0 +1,50 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "ahs",
+  "api": {
+    "enabled": true,
+    "schemas": ["public"],
+    "auto_expose_new_tables": false
+  },
+  "db": {
+    "major_version": 17,
+    "migrations": {
+      "enabled": true
+    },
+    "seed": {
+      "enabled": true,
+      "sql_paths": ["./seed.sql"]
+    }
+  },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:4318",
+    "enable_signup": false
+  },
+  "storage": {
+    "enabled": true
+  },
+  "studio": {
+    "enabled": false
+  },
+  "local_smtp": {
+    "enabled": false
+  },
+  "realtime": {
+    "enabled": false
+  },
+  "analytics": {
+    "enabled": false
+  },
+  "edge_runtime": {
+    "enabled": false
+  },
+  "experimental": {
+    "stack": {
+      "enabled": true
+    }
+  },
+  "local": {
+    "listen_address": "127.0.0.1"
+  }
+}

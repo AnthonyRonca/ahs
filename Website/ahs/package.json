@@ -1,0 +1,53 @@
+{
+  "name": "affordable-handy-service",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "24.x",
+    "npm": "11.x"
+  },
+  "scripts": {
+    "dev": "next dev --webpack --hostname 127.0.0.1 --port 4318",
+    "build": "next build --webpack",
+    "start": "next start --hostname 127.0.0.1 --port 4318",
+    "lint": "biome check .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "format": "biome check --write .",
+    "db:start": "supabase stack start --stack local --runtime native --exclude studio,realtime,mail,analytics,pooler,functions --eager --frozen >/dev/null && npm run db:check",
+    "db:stop": "supabase stack stop --stack local",
+    "db:migrate": "supabase migration up --stack local",
+    "db:check": "node scripts/check-db.mjs",
+    "db:types": "node scripts/db-types.mjs",
+    "cms:setup": "node scripts/setup-cms.mjs",
+    "test:cms": "node scripts/check-cms.mjs",
+    "test:intake": "node scripts/check-intake.mjs",
+    "staff:setup": "node src/features/staff/setup.mjs",
+    "test:staff": "node src/features/staff/check.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "next": "16.5.3",
+    "radix-ui": "1.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "3.7.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.62.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "supabase": "3.8.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
+  }
+}

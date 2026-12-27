@@ -1,0 +1,11 @@
+/*
+!/src
+!/public
+!/next.config.ts
+!/package.json
+!/package-lock.json
+!/postcss.config.mjs
+!/tsconfig.json
+**/.env*
+**/*.test.ts
+src/features/staff/*.mjs

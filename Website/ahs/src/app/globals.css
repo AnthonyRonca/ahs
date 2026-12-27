@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+:root {
+  --charcoal: #1c1c1c;
+  --ivory: #ecdcc4;
+  --brass: #bc944c;
+  --walnut: #744424;
+  --background: var(--charcoal);
+  --foreground: var(--ivory);
+  --primary: var(--ivory);
+  --primary-foreground: var(--charcoal);
+  --secondary: var(--walnut);
+  --secondary-foreground: var(--ivory);
+  --muted: #332f29;
+  --muted-foreground: #d3c2a9;
+  --destructive: #ffa992;
+  --border: #665846;
+  --input: #a18f75;
+  --ring: var(--brass);
+  --radius: 2px;
+}
+
+@theme inline {
+  --font-sans: "Tablet Gothic", "tablet-gothic", "Helvetica Neue", Arial, sans-serif;
+  --font-accent: "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-brass: var(--brass);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}

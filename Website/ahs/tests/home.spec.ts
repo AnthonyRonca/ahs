@@ -1,0 +1,314 @@
+import { expect, type Page, test } from "@playwright/test";
+
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+async function checkWordmark(page: Page) {
+  await expect(page.locator("#mast .mast-inner")).toHaveCSS("background-color", "rgb(28, 28, 28)");
+  const mark = page.locator("#mast .brand img");
+  await expect(mark).toHaveAttribute("src", /AHS-Two-Line-Transparent\.svg$/);
+  await expect
+    .poll(() =>
+      mark.evaluate((img) => {
+        const box = img.getBoundingClientRect();
+        const bar = document.querySelector(".mast-inner")?.getBoundingClientRect();
+        const action = document.querySelector(".mast-action")?.getBoundingClientRect();
+        const menu = document.querySelector(".nav-switch")?.getBoundingClientRect();
+        return (
+          img instanceof HTMLImageElement &&
+          img.naturalWidth > 0 &&
+          bar &&
+          menu &&
+          box.top >= bar.top &&
+          box.bottom <= bar.bottom &&
+          box.left > menu.right &&
+          (action?.width ? box.right < action.left : Math.abs(box.left + box.right - bar.width) < 2)
+        );
+      }),
+    )
+    .toBe(true);
+}
+
+async function checkHero(page: Page) {
+  const hero = page.locator("main [data-hero]");
+  await expect(hero).toBeInViewport();
+  await expect
+    .poll(() => hero.evaluate((e) => Math.round(e.getBoundingClientRect().height)))
+    .toBe(page.viewportSize()?.height);
+  await expect(page.locator("#mast")).toHaveClass(/over/);
+  await checkWordmark(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+}
+
+test("home, comparison and neighborhood stories are interactive with reduced motion", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await checkHero(page);
+  await expect(page.locator("#opening")).not.toContainText("Good work gets around.");
+  await expect(page.locator("#opening img")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /What.s worth keeping/i })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /Look a little closer/i })).toHaveCount(0);
+  await page.getByRole("button", { name: "Play motion" }).click();
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  await page.getByRole("button", { name: "Scroll to our services" }).click();
+  await expect(page.locator("#services")).toBeFocused();
+  await expect(page.locator("#svc-index-heading")).toBeInViewport();
+  await expect(page.locator("#mast")).not.toHaveClass(/over/);
+  await checkWordmark(page);
+  const slider = page.getByRole("slider");
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("51");
+  const story = page.locator("#neighbors blockquote");
+  const initial = await story.innerText();
+  await page.getByRole("button", { name: "Next story" }).click();
+  await expect(story).not.toHaveText(initial);
+  await page.locator(".neighborhood button").first().click();
+  await expect(story).toHaveText(initial);
+  const footerLogo = page.locator("#base img");
+  await expect(footerLogo).toHaveAttribute("src", "/brand/06-Light.svg");
+  await expect(footerLogo).toHaveCSS("background-image", "none");
+  await page.locator("#base").getByRole("button", { name: "Privacy" }).click();
+  await expect(page.getByRole("dialog")).toContainText("fictional information");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("touch previews a service before opening its details", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.goto("/");
+  const list = page.locator("#services");
+  const bath = list.getByRole("button", { name: "Bathroom renovations" });
+  const kitchen = list.getByRole("button", { name: "Kitchen renovations" });
+  await expect(kitchen).toHaveAttribute("aria-expanded", "true");
+  await bath.tap();
+  await expect(kitchen).toHaveAttribute("aria-expanded", "false");
+  await expect(bath).toHaveAttribute("aria-expanded", "true");
+  await bath.tap();
+  await expect(list.getByRole("link")).toHaveCount(0);
+  await bath.tap();
+  await expect(list.locator(".bathroom")).toHaveCSS("opacity", "1");
+  await list.getByRole("link", { name: "Explore bathroom renovations" }).tap();
+  await expect(page).toHaveURL("/services?room=bathroom#svc-explorer");
+});
+
+test("Follow the build opens the featured kitchen in Our Work", async ({ page }) => {
+  await page.goto("/");
+  const closingProject = page.locator("main > #project:last-child");
+  await expect(closingProject.getByRole("heading")).toHaveText("A seat for everyone.");
+  await closingProject.getByRole("link", { name: "Follow the build" }).click();
+  await expect(page).toHaveURL("/our-work?room=kitchen");
+  await expect(page.getByRole("heading", { name: "A seat for everyone." })).toBeInViewport();
+});
+
+test("the third homepage section starts the survey with the selected room", async ({ page }) => {
+  await page.goto("/");
+  const prompt = page.locator("#opening + #services + #invitation");
+  await expect(
+    prompt.getByRole("heading", { name: "What are you looking to improve?" }),
+  ).toBeVisible();
+  await prompt.getByRole("link", { name: "Bathroom", exact: true }).click();
+  await expect(page).toHaveURL("/get-started?room=bathroom");
+  await expect(page.getByRole("button", { name: "Redo the entire space" })).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Bathroom", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("menu and Jose’s introduction restore keyboard focus", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.getByRole("button", { name: "Open menu" });
+  await menu.click();
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav).toBeVisible();
+  await checkWordmark(page);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await nav.getByRole("link", { name: "Meet Jose" }).click();
+  await expect(page).toHaveURL("/meet-jose");
+  await checkHero(page);
+  await expect(nav).toBeHidden();
+  const hear = page.getByRole("button", { name: "Hear from Jose" });
+  await hear.click();
+  const film = page.getByRole("dialog");
+  await film.getByRole("button", { name: "Next frame" }).click();
+  await expect(film).toContainText(/02\s*\//);
+  await page.keyboard.press("Escape");
+  await expect(hear).toBeFocused();
+  await page.getByText("Can you price it from a photo?").click();
+  await expect(page.getByText(/I’ll still need to visit/)).toBeVisible();
+  await page.locator("main").getByRole("link", { name: "Let’s Get Started" }).click();
+  await expect(page).toHaveURL("/get-started");
+  await checkWordmark(page);
+  await page.getByRole("button", { name: "Close questionnaire" }).click();
+  await expect(page).toHaveURL("/meet-jose");
+});
+
+test("the Services submenu previews each room and returns focus on Escape", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const menu = page.getByRole("button", { name: "Open menu" });
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  const services = nav.getByRole("button", { name: "Services", exact: true });
+  const kitchen = nav.getByRole("link", { name: /Kitchen renovations/ });
+  await menu.click();
+  await expect(services).toHaveAttribute("aria-expanded", "false");
+  await expect(kitchen).toBeHidden();
+  await services.click();
+  await expect(services).toHaveAttribute("aria-expanded", "true");
+  await expect(nav.getByRole("link", { name: /All services/i })).toHaveAttribute(
+    "href",
+    "/services",
+  );
+  await expect(nav.getByText("Featured", { exact: true })).toBeVisible();
+  await expect(kitchen).toContainText("Featured");
+  const preview = nav.locator(".menu-frames .scene.selected");
+  for (const [name, room] of [
+    ["Kitchen renovations", "kitchen"],
+    ["Bathroom renovations", "bathroom"],
+    ["Interior remodeling", "interior"],
+    ["Outdoor kitchens", "outdoor"],
+  ]) {
+    const link = nav.getByRole("link", { name });
+    await expect(link).toHaveAttribute("href", `/services?room=${room}#svc-explorer`);
+    if (!isMobile) {
+      await link.hover();
+      await expect(preview).toContainClass(room);
+      await expect(preview).toHaveCSS("opacity", "1");
+    }
+  }
+  await kitchen.focus();
+  if (!isMobile) await expect(preview).toContainClass("kitchen");
+  await page.keyboard.press("Escape");
+  await expect(services).toBeFocused();
+  await expect(services).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+});
+
+test("the menu opens a room and can reselect it after a floor plan change", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  async function expandServices() {
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const services = nav.getByRole("button", { name: "Services", exact: true });
+    if (isMobile) await services.tap();
+    else await services.click();
+  }
+  async function openKitchen() {
+    await expandServices();
+    const kitchen = nav.getByRole("link", { name: /Kitchen renovations/ });
+    if (isMobile) await kitchen.tap();
+    else await kitchen.click();
+    await expect(nav).toBeHidden();
+    await expect(page).toHaveURL("/services?room=kitchen#svc-explorer");
+    await expect(page.locator("#svc-heading")).toBeInViewport();
+    await expect(page.locator("#svc-detail")).toContainText("Kitchen renovations");
+  }
+  await openKitchen();
+  const detail = page.locator("#svc-detail");
+  await page.getByRole("button", { name: "2. Bathroom renovations" }).click();
+  await expect(detail).toContainText("Bathroom renovations");
+  await openKitchen();
+  await page.locator("#base").scrollIntoViewIfNeeded();
+  await openKitchen();
+  await expandServices();
+  await nav.getByRole("link", { name: /All services/i }).click();
+  await expect(page).toHaveURL("/services");
+  await expect(page.locator("#svc-index-heading")).toBeInViewport();
+});
+
+test("a room follows the homeowner from services to the gallery and into the questionnaire", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/services");
+  await checkHero(page);
+  await page.getByRole("button", { name: "Bathroom renovations", exact: true }).click();
+  const room = page.locator("#svc-detail");
+  await expect(room).toContainText("Bathroom renovations");
+  await page.getByRole("button", { name: "4. Outdoor kitchens" }).click();
+  await expect(room).toContainText("Outdoor kitchens");
+  await page.getByRole("link", { name: "See our work" }).click();
+  await expect(page).toHaveURL("/our-work?room=outdoor");
+  await checkHero(page);
+  await expect(page.locator(".pw-lead")).toContainText("Supper outside.");
+  if (!isMobile) {
+    const kitchens = page.getByRole("button", { name: "01 Kitchens" });
+    await kitchens.dispatchEvent("pointerover", { pointerType: "mouse" });
+    await expect(page.locator(".pw-lead")).toContainText("Supper outside.");
+    await kitchens.hover();
+    await expect(page.locator(".pw-lead")).toContainText("A seat for everyone.");
+    await page.mouse.move(0, 0);
+    await expect(page.locator(".pw-lead")).toContainText("Supper outside.");
+  }
+  await page.getByRole("button", { name: "Next project" }).click();
+  await expect(page.locator(".pw-lead")).toContainText("A seat for everyone.");
+  await page.getByRole("button", { name: "Step inside" }).click();
+  await page.getByRole("button", { name: "Next detail" }).click();
+  await expect(page.locator(".pw-count")).toContainText("02 of");
+  await page.getByRole("link", { name: "Explore services" }).click();
+  await expect(page).toHaveURL("/services?room=kitchen#svc-explorer");
+  await expect(page.locator("#svc-heading")).toBeInViewport();
+  await expect(room).toContainText("Kitchen renovations");
+  await page.locator(".svc-actions").getByRole("link", { name: "Let’s Get Started" }).click();
+  await expect(page).toHaveURL("/get-started?room=kitchen");
+  await expect(page.getByRole("button", { name: "Redo the entire space" })).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Kitchen", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("a direct inquiry can close a dialog without leaving the form", async ({ page }) => {
+  await page.goto("/get-started");
+  await page.getByRole("button", { name: "Kitchen", exact: true }).click();
+  await page.getByRole("button", { name: "Privacy" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Redo the entire space" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("/");
+  const mobile = (page.viewportSize()?.width ?? 0) <= 760;
+  const headerAction = page.locator("#mast .mast-action");
+  const heroAction = page.getByRole("link", { name: "Get Started", exact: true });
+  await expect(headerAction).toBeVisible({ visible: !mobile });
+  await expect(heroAction).toBeVisible({ visible: mobile });
+  await (mobile ? heroAction : headerAction).click();
+  await expect(page.getByRole("button", { name: "Redo the entire space" })).toBeVisible();
+});
+
+test("the unobstructed hero remembers pause when returning home", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const opening = page.locator("#opening");
+  await expect(opening.locator("img, .opening-brand")).toHaveCount(0);
+  await expect(page.locator("#mast .brand")).toHaveCSS("opacity", "1");
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Our Work" })
+    .click();
+  await expect(page).toHaveURL("/our-work");
+  await page.locator("#mast .brand").click();
+  await expect(page.getByRole("button", { name: "Play motion" })).toBeVisible();
+  await page.getByRole("button", { name: "Play motion" }).click();
+  await expect(page.getByRole("button", { name: "Pause motion" })).toBeVisible();
+});
+
+test("old inquiry links keep room and referral details", async ({ page }) => {
+  const query = "?room=kitchen&utm_campaign=referral";
+  await page.goto(`/get-joses-take${query}`);
+  await expect(page).toHaveURL(`/get-started${query}`);
+  await expect(page.getByRole("button", { name: "I’d like an expert opinion" })).toBeVisible();
+});
