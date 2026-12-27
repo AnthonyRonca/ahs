@@ -107,7 +107,10 @@ test("home, comparison and neighborhood stories are interactive with reduced mot
   await expect(slider).toHaveValue(String(initialSplit));
   await slider.press("ArrowRight");
   await expect(slider).toHaveValue(String(initialSplit + 1));
-  const story = page.locator("#neighbors blockquote");
+  const stories = page.locator("#compare + #neighbors");
+  await expect(stories).toHaveCSS("background-color", "rgb(28, 28, 28)");
+  const story = stories.locator("blockquote");
+  await expect(story).toHaveCSS("color", "rgb(236, 220, 196)");
   const initial = await story.innerText();
   await page.getByRole("button", { name: "Next story" }).click();
   await expect(story).not.toHaveText(initial);
@@ -188,9 +191,10 @@ test("touch previews a service before opening its details", async ({ page, isMob
 
 test("Follow the build opens the staircase story and links back to the reveal", async ({ page }) => {
   await page.goto("/");
-  const closingProject = page.locator("main > #project:last-child");
-  await expect(closingProject.getByRole("heading")).toHaveText("Rebuilding the staircase.");
-  await closingProject.getByRole("link", { name: "Follow the build" }).click();
+  const project = page.locator("main > #project");
+  await expect(project.getByRole("heading")).toHaveText("Rebuilding the staircase.");
+  await expect(page.locator("#project + #compare h2")).toHaveText("Before & after");
+  await project.getByRole("link", { name: "Follow the build" }).click();
   await expect(page).toHaveURL("/blog/grand-staircase");
   const post = page.getByRole("article");
   await expect(post.getByRole("heading", { level: 1 })).toHaveText("Rebuilding the grand staircase.");
