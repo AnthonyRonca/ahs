@@ -620,24 +620,32 @@ html:has(.menu-on) {
   margin: 1.3vw 0 2.6vw;
 }
 .comparison {
-  --position: 50%;
-  height: clamp(350px, 38vw, 70vh);
+  --handle: 54px;
+  aspect-ratio: 16 / 9;
   position: relative;
   isolation: isolate;
+  overflow: hidden;
+  user-select: none;
+  background: var(--charcoal);
 }
-.comparison .scene,
+.comparison picture,
+.comparison img,
 .comparison input {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
+.comparison img {
+  object-fit: cover;
+  object-position: center bottom;
+}
+.comparison .after img {
+  filter: url(#foyer-daylight);
+}
+/* Both photos stay full-size. Only the edge of the front layer moves. */
 .comparison .before {
   clip-path: inset(0 calc(100% - var(--position)) 0 0);
-}
-
-.comparison .cook::before {
-  background-position-x: 80%;
 }
 .comparison .eyebrow {
   padding: 0.64em 0.95em;
@@ -655,18 +663,26 @@ html:has(.menu-on) {
 }
 .divider {
   position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.divider::before {
+  content: "";
+  position: absolute;
   height: 100%;
   width: 3px;
   background: #fff4e5;
   box-shadow: 0 0 6px #0003;
   left: var(--position);
   transform: translateX(-50%);
-  display: grid;
-  place-content: center;
 }
 .divider span {
-  width: 54px;
-  height: 54px;
+  position: absolute;
+  top: 50%;
+  left: clamp(calc(var(--handle) / 2), var(--position), calc(100% - var(--handle) / 2));
+  transform: translate(-50%, -50%);
+  width: var(--handle);
+  height: var(--handle);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -674,14 +690,29 @@ html:has(.menu-on) {
   box-shadow: 0 4px 20px #150b0440;
 }
 .comparison input {
+  appearance: none;
   margin: 0;
   opacity: 0;
   cursor: ew-resize;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
+}
+.comparison input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1px;
+  height: 100%;
+}
+.comparison input::-moz-range-thumb {
+  width: 1px;
+  border: 0;
 }
 :where(.comparison:has(:focus-visible)) .divider span {
   outline: 4px solid var(--brass);
   outline-offset: 4px;
+}
+@media (max-width: 700px) {
+  .comparison {
+    aspect-ratio: 800 / 592;
+  }
 }
 /* Community stories */
 #neighbors {
@@ -1087,27 +1118,17 @@ html:has(.menu-on) {
   :where(#compare) h2 {
     margin: 14px 0 25px;
   }
-  .feature:where(#compare) a {
+  .feature:where(#compare) .text-link {
     order: 2;
     margin-top: 17px;
   }
   .comparison {
+    --handle: min(11vw, 46px);
     width: 100%;
-    height: clamp(248px, 80vw, 410px);
-  }
-  .comparison .before::before {
-    background-position: 52% center;
-  }
-  .comparison .cook::before {
-    background-position-x: 84%;
   }
   .comparison .eyebrow {
     top: 4%;
     font-size: 10px;
-  }
-  .divider span {
-    width: min(11vw, 46px);
-    height: min(11vw, 46px);
   }
   #invitation {
     grid-template-columns: 1fr;

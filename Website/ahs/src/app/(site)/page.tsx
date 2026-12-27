@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Hero } from "@/features/home/hero";
+import { StaircaseGallery } from "@/features/home/staircase-gallery";
 import { Comparison, Neighbors } from "@/features/home/story";
 import { ServiceIndex } from "@/features/portfolio/services";
 import { roomNames } from "@/lib/inquiry";
@@ -29,9 +30,7 @@ export default function Home() {
         <p className="eyebrow">Our Work &nbsp; / &nbsp; Las Vegas</p>
         <div className="feature-title">
           <h2 className="headline">Before &amp; after</h2>
-          <Link href="/our-work?room=kitchen" className="text-link">
-            See the full remodel <span aria-hidden="true">↗</span>
-          </Link>
+          <StaircaseGallery />
         </div>
         <Comparison />
       </section>

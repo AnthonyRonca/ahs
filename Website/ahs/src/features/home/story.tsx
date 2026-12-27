@@ -1,27 +1,59 @@
 "use client";
 import Link from "next/link";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { stories } from "@/content/projects";
 import { LocalMap } from "./local-map";
 
+const mobile = "(max-width: 700px)";
+const layers = [
+  ["after", "After. Wood stairs, an open upper railing and the furnished living area."],
+  ["before", "Before. Carpeted stairs, a projecting balcony and the tiled living area."],
+] as const;
+
 export function Comparison() {
-  const [percent, setPercent] = useState(50);
+  const [isMobile, setIsMobile] = useState(false);
+  const [selection, setSelection] = useState<number | null>(null);
+  const percent = selection ?? (isMobile ? 32 : 34);
+  const labelMargin = isMobile ? 30 : 18;
+
+  useEffect(() => {
+    const query = matchMedia(mobile);
+    const update = () => setIsMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
   return (
     <div className="comparison" style={{ "--position": `${percent}%` } as CSSProperties}>
-      <div
-        className="scene cook"
-        role="img"
-        aria-label="After, a long island for cooking and gathering"
-      />
-      <div
-        className="scene before"
-        role="img"
-        aria-label="Before, oak cabinets with a small tiled island"
-      />
-      <span className="eyebrow left-label" style={{ opacity: percent < 18 ? 0 : 1 }}>
+      <svg width="0" height="0" aria-hidden="true" className="absolute">
+        <defs>
+          <filter id="foyer-daylight" colorInterpolationFilters="sRGB">
+            <feComponentTransfer>
+              <feFuncR type="gamma" exponent="0.76" />
+              <feFuncG type="gamma" exponent="0.76" />
+              <feFuncB type="gamma" exponent="0.76" />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
+      {layers.map(([phase, alt]) => (
+        <picture key={phase} className={phase}>
+          <source media={mobile} srcSet={`/grand-staircase/staircase-${phase}-mobile.webp`} />
+          <img
+            src={`/grand-staircase/staircase-${phase}-desktop.webp`}
+            width={960}
+            height={540}
+            loading="lazy"
+            alt={alt}
+            draggable={false}
+          />
+        </picture>
+      ))}
+      <span className="eyebrow left-label" style={{ opacity: percent < labelMargin ? 0 : 1 }}>
         Before
       </span>
-      <span className="eyebrow right-label" style={{ opacity: percent > 82 ? 0 : 1 }}>
+      <span className="eyebrow right-label" style={{ opacity: percent > 100 - labelMargin ? 0 : 1 }}>
         After
       </span>
       <div className="divider">
@@ -32,14 +64,19 @@ export function Comparison() {
         </span>
       </div>
       <input
-        aria-label="Drag to reveal the kitchen before and after"
+        aria-label="Compare the staircase and living area before and after"
+        aria-describedby="staircase-instructions"
         type="range"
         min="0"
         max="100"
         value={percent}
         aria-valuetext={`${percent}% before, ${100 - percent}% after`}
-        onChange={(e) => setPercent(e.target.valueAsNumber)}
+        onChange={(e) => setSelection(e.target.valueAsNumber)}
       />
+      <span className="visually-hidden" id="staircase-instructions">
+        Drag left for the finished room or right for the original. The original view joins two
+        photos at the right handrail.
+      </span>
     </div>
   );
 }

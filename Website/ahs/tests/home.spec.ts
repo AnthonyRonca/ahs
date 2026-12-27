@@ -56,8 +56,10 @@ test("home, comparison and neighborhood stories are interactive with reduced mot
   await expect(page.locator("#mast")).not.toHaveClass(/over/);
   await checkWordmark(page);
   const slider = page.getByRole("slider");
+  const initialSplit = (page.viewportSize()?.width ?? 0) <= 700 ? 32 : 34;
+  await expect(slider).toHaveValue(String(initialSplit));
   await slider.press("ArrowRight");
-  await expect(slider).toHaveValue("51");
+  await expect(slider).toHaveValue(String(initialSplit + 1));
   const story = page.locator("#neighbors blockquote");
   const initial = await story.innerText();
   await page.getByRole("button", { name: "Next story" }).click();
@@ -71,6 +73,52 @@ test("home, comparison and neighborhood stories are interactive with reduced mot
   await expect(page.getByRole("dialog")).toContainText("fictional information");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("the staircase reveal keeps both layers fixed and opens the full remodel", async ({ page }) => {
+  await page.goto("/#compare");
+  const section = page.locator("#compare");
+  const slider = section.getByRole("slider", { name: /staircase and living area/ });
+  const frame = section.locator(".comparison");
+  await frame.scrollIntoViewIfNeeded();
+  const variant = (page.viewportSize()?.width ?? 0) <= 700 ? "mobile" : "desktop";
+  for (const phase of ["before", "after"]) {
+    const image = frame.locator(`.${phase} img`);
+    await expect
+      .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth && el.currentSrc))
+      .toContain(`/grand-staircase/staircase-${phase}-${variant}.webp`);
+  }
+  const before = frame.locator("picture.before");
+  const after = frame.locator("picture.after");
+  const clips = new Set<string>();
+  for (const [key, value] of [
+    ["Home", "0"],
+    ["End", "100"],
+  ]) {
+    await slider.press(key);
+    await expect(slider).toHaveValue(value);
+    await expect(slider).toHaveAttribute(
+      "aria-valuetext",
+      `${value}% before, ${100 - Number(value)}% after`,
+    );
+    await expect(before).toHaveCSS("clip-path", /inset/);
+    clips.add(await before.evaluate((el) => getComputedStyle(el).clipPath));
+    expect(await before.boundingBox()).toEqual(await frame.boundingBox());
+    expect(await after.boundingBox()).toEqual(await frame.boundingBox());
+  }
+  expect(clips.size).toBe(2);
+  const trigger = section.getByRole("button", { name: "See the full remodel" });
+  await trigger.click();
+  const gallery = page.getByRole("dialog", { name: "Grand staircase" });
+  await expect(gallery.getByRole("heading", { name: "The original entry" })).toBeVisible();
+  await gallery.getByRole("button", { name: "Previous photo" }).click();
+  await expect(
+    gallery.getByRole("heading", { name: "The staircase and living area" }),
+  ).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(gallery.getByRole("heading", { name: "The original entry" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
 });
 
 test("touch previews a service before opening its details", async ({ page, isMobile }) => {
