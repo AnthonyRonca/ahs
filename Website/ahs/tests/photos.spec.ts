@@ -75,6 +75,31 @@ test("the project picker opens a second kitchen and keeps it on reload", async (
   await expect(page.locator(".pw-count")).toHaveText("01 of 03");
 });
 
+test("wide galleries keep the full shower and staircase clear of the title and navigation", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Portrait screens keep the edge-to-edge cover.");
+  await page.setViewportSize({ width: 1440, height: 822 });
+  await page.goto("/our-work?project=tub-to-shower");
+  const gallery = page.getByRole("region", { name: "Project gallery" });
+  const image = gallery.locator(".pw-stills img");
+  for (const room of ["Bathrooms", "Interiors"]) {
+    await gallery.getByRole("button", { name: new RegExp(room) }).click();
+    await expect(image).toHaveCSS("object-fit", "contain");
+    await expect(image).toBeInViewport({ ratio: 1 });
+    const bounds = await image.evaluate((img) => img.getBoundingClientRect().toJSON());
+    const edge = (selector: string, side: "top" | "bottom" | "right") =>
+      page.locator(selector).evaluate((el, key) => el.getBoundingClientRect()[key], side);
+    expect(bounds.height).toBeGreaterThan(450);
+    expect(bounds.top).toBeGreaterThanOrEqual(await edge("#mast", "bottom"));
+    expect(bounds.bottom).toBeLessThanOrEqual(await edge(".pw-projects", "top"));
+    expect(bounds.left).toBeGreaterThanOrEqual(await edge(".pw-lead h2", "right"));
+  }
+  await gallery.getByRole("button", { name: /Kitchens/ }).click();
+  await expect(image).toHaveCSS("object-fit", "cover");
+});
+
 for (const project of projects) {
   test(`the ${project.id} tour shows its photos in order and wraps`, async ({ page }) => {
     await page.goto(`/our-work?room=${project.room}&project=${project.id}`);

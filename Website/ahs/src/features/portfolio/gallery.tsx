@@ -119,6 +119,7 @@ export function Gallery(props: GalleryProps) {
   const hero = (
     <section
       className="pw-hero"
+      data-portrait={featured.portraitCover ? "" : undefined}
       id={home ? "our-work" : undefined}
       data-hero={home ? undefined : ""}
       aria-label="Project gallery"

@@ -11,6 +11,7 @@ type Project = {
   title: string;
   intro: string;
   cover: number;
+  portraitCover?: boolean;
   shots: { src: string; title: string; text: string; alt: string }[];
 };
 
@@ -175,6 +176,7 @@ export const projects: Project[] = [
     intro:
       "The microwave used to hang between the upper cabinets. Now open shelves run along the tiled wall on either side of a steel hood. The lower shelf turns the corner toward the window.",
     cover: 1,
+    portraitCover: true,
     shots: [
       {
         src: "/projects/08-01.webp",
@@ -197,6 +199,7 @@ export const projects: Project[] = [
     intro:
       "Once the tub came out, we built a bench along the right wall and framed a shelf between the studs. Now there’s just a low curb to step over, and the shelf keeps shampoo bottles off the seat.",
     cover: 4,
+    portraitCover: true,
     shots: [
       {
         src: "/projects/02-02.webp",
@@ -237,6 +240,7 @@ export const projects: Project[] = [
     intro:
       "A half wall separates the tub from the shower. We built a tiled bench along the shower side and set clear glass on top of the wall. Daylight from both windows reaches the seat.",
     cover: 3,
+    portraitCover: true,
     shots: [
       {
         src: "/projects/12-01.webp",
@@ -272,6 +276,7 @@ export const projects: Project[] = [
     intro:
       "We lined the recessed shelf with the same pale tile as the shower walls. A thin black frame outlines the opening and matches the handle on the glass door.",
     cover: 3,
+    portraitCover: true,
     shots: [
       {
         src: "/projects/13-01.webp",
@@ -306,6 +311,7 @@ export const projects: Project[] = [
     intro:
       "From the front door, you can see both turns in the staircase. Dark wood treads and white risers replaced the old carpet. The trim along the wall runs level across the landing, then climbs at the same angle as the steps.",
     cover: 4,
+    portraitCover: true,
     shots: [
       {
         src: "/grand-staircase/gallery/01-before.webp",
@@ -409,6 +415,7 @@ export const projects: Project[] = [
     intro:
       "The tightest bend in this handrail is down at the foot of the stairs. The iron curls back on itself there, then follows the broad curve of the wall up to the landing.",
     cover: 2,
+    portraitCover: true,
     shots: [
       {
         src: "/projects/14-01.webp",
@@ -437,6 +444,7 @@ export const projects: Project[] = [
     intro:
       "Two small lights under the arch shine onto the counter between the glass cabinets. We tucked a wine rack under each cabinet and fitted the cooler below the counter.",
     cover: 0,
+    portraitCover: true,
     shots: [
       {
         src: "/projects/11-02.webp",

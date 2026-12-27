@@ -430,6 +430,39 @@
     display: none;
   }
 }
+/* Keep portrait covers clear of the headline, arrows and room tabs. */
+@media (min-width: 761px) and (orientation: landscape) {
+  .pw-hero[data-portrait] {
+    display: grid;
+    grid-template-columns: 49% 1fr clamp(112px, 11vw, 180px);
+    grid-template-rows: 1fr auto;
+    row-gap: clamp(16px, 4svh, 48px);
+  }
+  .pw-hero[data-portrait][data-hero] {
+    padding-top: calc(var(--hero-header) + clamp(16px, 4svh, 48px));
+  }
+  .pw-hero[data-portrait] .pw-stills {
+    position: relative;
+    grid-area: 1 / 2;
+    z-index: auto;
+  }
+  .pw-hero[data-portrait] .pw-stills img {
+    object-fit: contain;
+  }
+  .pw-hero[data-portrait] .pw-lead {
+    grid-area: 1 / 1 / 2 / -1;
+    align-self: end;
+    margin-bottom: clamp(16px, 3svh, 48px);
+  }
+  .pw-hero[data-portrait] .headline {
+    width: 46%;
+    font-size: min(5.4vw, 10svh, 112px);
+    margin-block: 0.34em;
+  }
+  .pw-hero[data-portrait] .pw-projects {
+    grid-column: 1 / -1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .pw-projects button {
     transition: none;
