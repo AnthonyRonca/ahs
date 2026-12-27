@@ -7,31 +7,51 @@ import { heroSlides } from "@/content/hero";
 // Remember playback when returning from the gallery.
 let motionPaused: boolean | undefined;
 
-function PortfolioReel() {
-  const [current, setCurrent] = useState(0);
-  const [next, setNext] = useState(1);
-  const [ready, setReady] = useState(false);
+function wrap(index: number) {
+  return (index + heroSlides.length) % heroSlides.length;
+}
 
-  function queueNext() {
-    setNext((next + 1) % heroSlides.length);
-    setReady(false);
+function preloadAfter(current: number) {
+  return { current, next: wrap(current + 1), step: 0 };
+}
+
+function useReel() {
+  const [{ current, next, step }, setReel] = useState(() => preloadAfter(0));
+
+  function move(direction: -1 | 1) {
+    // Repeated taps can change the destination before the picture finishes loading.
+    setReel(({ current, next, step }) => {
+      const target = wrap((step ? next : current) + direction);
+      if (target === current) return preloadAfter(current);
+      return { current, next: target, step: direction };
+    });
   }
 
-  // A cached image can finish loading before hydration attaches the handlers.
-  function checkCached(image: HTMLImageElement | null) {
-    if (!image?.complete) return;
-    if (image.naturalWidth) setReady(true);
-    else queueNext();
+  function skipFailed() {
+    setReel({ current, next: wrap(next + (step || 1)), step });
   }
 
   // Promote the same picture element once it has fully covered the previous one.
   function advance() {
-    setCurrent(next);
-    queueNext();
+    setReel(preloadAfter(next));
+  }
+
+  return { current, next, step, move, advance, skipFailed };
+}
+
+function PortfolioReel({ reel }: { reel: ReturnType<typeof useReel> }) {
+  const { current, next, step, advance, skipFailed } = reel;
+  const [loaded, setLoaded] = useState<number | null>(null);
+
+  // A cached image can finish loading before hydration attaches the handlers.
+  function checkCached(image: HTMLImageElement | null) {
+    if (!image?.complete) return;
+    if (image.naturalWidth) setLoaded(next);
+    else skipFailed();
   }
 
   return (
-    <div className="reel">
+    <div className="reel" id="hero-slides">
       {[current, next].map((index, layer) => {
         const slide = heroSlides[index];
         const queued = layer === 1;
@@ -41,7 +61,8 @@ function PortfolioReel() {
             key={slide.id}
             className={queued ? "queued" : "current"}
             aria-hidden={queued}
-            data-ready={queued && ready}
+            data-ready={queued && loaded === index}
+            data-stepping={queued && step !== 0}
             onAnimationEnd={queued ? advance : undefined}
             style={
               {
@@ -55,9 +76,9 @@ function PortfolioReel() {
               ref={queued ? checkCached : undefined}
               src={`/hero/${slide.id}-desktop.webp`}
               alt={slide.alt}
-              fetchPriority={queued ? "low" : "high"}
-              onLoad={queued ? () => setReady(true) : undefined}
-              onError={queued ? queueNext : undefined}
+              fetchPriority={queued && !step ? "low" : "high"}
+              onLoad={queued ? () => setLoaded(index) : undefined}
+              onError={queued ? skipFailed : undefined}
             />
           </picture>
         );
@@ -66,7 +87,26 @@ function PortfolioReel() {
   );
 }
 
+function HeroIntro() {
+  return (
+    <div className="hero-copy">
+      <p className="eyebrow">
+        Las Vegas, NV <span aria-hidden="true" /> Est. 2010
+      </p>
+      <h1>
+        Kitchen &amp; Bath
+        <br />
+        Remodeling
+      </h1>
+      <Link className="text-link" href="/our-work">
+        Explore our work <span aria-hidden="true">↗</span>
+      </Link>
+    </div>
+  );
+}
+
 export function Hero() {
+  const reel = useReel();
   const [paused, setPaused] = useState(false);
   const [manual, setManual] = useState(false);
   useEffect(() => {
@@ -94,8 +134,8 @@ export function Hero() {
       aria-label="Home renovation portfolio"
       className={`${paused ? "is-paused" : ""} ${manual ? "explicit-play" : ""}`}
     >
-      <h1 className="visually-hidden">Affordable Handy Service. Home improvement in Las Vegas.</h1>
-      <PortfolioReel />
+      <PortfolioReel reel={reel} />
+      <HeroIntro />
       <div className="film-controls">
         <Link className="btn light hero-inquiry" href="/get-started">
           Get Started
@@ -116,6 +156,36 @@ export function Hero() {
         >
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M16 3v25m-10-10 10 10 10-10" />
+          </svg>
+        </button>
+        <div className="reel-progress" aria-hidden="true">
+          {String(reel.current + 1).padStart(2, "0")}
+          <span>
+            <span style={{ width: `${((reel.current + 1) / heroSlides.length) * 100}%` }} />
+          </span>
+          {String(heroSlides.length).padStart(2, "0")}
+        </div>
+        <span className="visually-hidden" aria-live={paused ? "polite" : "off"} aria-atomic="true">
+          Slide {reel.current + 1} of {heroSlides.length}. {heroSlides[reel.current].alt}
+        </span>
+        <button
+          type="button"
+          aria-controls="hero-slides"
+          aria-label="Previous slide"
+          onClick={() => reel.move(-1)}
+        >
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M24 16H8m7-7-7 7 7 7" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          aria-controls="hero-slides"
+          aria-label="Next slide"
+          onClick={() => reel.move(1)}
+        >
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M8 16h16m-7-7 7 7-7 7" />
           </svg>
         </button>
         <button

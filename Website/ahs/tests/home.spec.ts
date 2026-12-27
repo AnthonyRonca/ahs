@@ -345,6 +345,32 @@ test("a direct inquiry can close a dialog without leaving the form", async ({ pa
   await expect(page.getByRole("button", { name: "Redo the entire space" })).toBeVisible();
 });
 
+test("the hero wraps both ways and stays paused under reduced motion", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.locator("#opening");
+  const heading = hero.getByRole("heading", { level: 1, name: "Kitchen & Bath Remodeling" });
+  const current = hero.locator(".current img");
+  const counter = hero.locator(".reel-progress");
+  const play = hero.getByRole("button", { name: "Play motion" });
+  await expect(heading).toBeInViewport();
+  await expect(play).toBeVisible();
+  await expect(counter).toHaveText(/01\s*09/);
+
+  await hero.getByRole("button", { name: "Previous slide" }).click();
+  await expect(current).toHaveAttribute("src", /09-pool-terrace/);
+  await expect(counter).toHaveText(/09\s*09/);
+  await expect(play).toBeVisible();
+
+  await hero.getByRole("button", { name: "Next slide" }).click();
+  await expect(current).toHaveAttribute("src", /01-white-kitchen/);
+  await expect(counter).toHaveText(/01\s*09/);
+  await expect(play).toBeVisible();
+  await expect(current).toHaveCSS("animation-name", "none");
+
+  await hero.getByRole("link", { name: "Explore our work" }).click();
+  await expect(page).toHaveURL("/our-work");
+});
+
 test("the portfolio loads one crop per photo and loops back to the kitchen", async ({
   page,
   isMobile,
