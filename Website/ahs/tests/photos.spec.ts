@@ -42,9 +42,12 @@ test("the desktop menu shows a project and a fireplace for the two overview link
   await expectPhoto(preview, "/projects/04-04.webp");
 });
 
-test("the Jose story and introduction use separate project photographs", async ({ page }) => {
+test("Meet Jose keeps the grinder hero and family dinner story", async ({ page }) => {
   await page.goto("/meet-jose");
-  await expectPhoto(page.locator(".pj-story .scene"), "/projects/14-02.webp");
+  await expectPhoto(page.locator(".pj-hero .scene"), "/meet-jose/grinder-");
+  const family = page.locator(".pj-story .scene");
+  await expectPhoto(family, "/frames.webp");
+  await expect(family).toHaveAccessibleName("A family sharing dinner across a kitchen island");
   await page.getByRole("button", { name: "Hear from Jose" }).click();
   const dialog = page.getByRole("dialog");
   const current = dialog.locator(".scene.active");

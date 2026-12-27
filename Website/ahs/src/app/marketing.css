@@ -167,9 +167,10 @@ html:has(.menu-on) {
   background-image: url("/projects/03a-06.webp");
   background-position: 28% 60%;
 }
-.scene.torch-work::before {
-  background-image: url("/projects/14-02.webp");
-  background-position: left top;
+.scene.family::before {
+  background-image: url("/frames.webp");
+  background-size: max(101cqw, 300cqh) auto;
+  background-position: 42% bottom;
 }
 .scene.wood-island::before {
   background-image: url("/projects/06-01.webp");

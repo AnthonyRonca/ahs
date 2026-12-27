@@ -231,7 +231,7 @@
   margin-top: 1.15em;
 }
 .pj-story .scene {
-  min-height: min(52vw, 900px);
+  min-height: 100%;
 }
 .pj-advice {
   grid-template-columns: 46% 54%;
@@ -342,7 +342,7 @@
     min-height: 10.75em;
   }
   .pj-story .scene {
-    aspect-ratio: 1;
+    aspect-ratio: 1.25;
   }
   .pj-advice .headline {
     margin-bottom: 0.82em;
