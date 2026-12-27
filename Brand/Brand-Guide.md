@@ -1,5 +1,5 @@
 # Affordable Handy Service
-## Brand direction · Version 2
+## Brand direction · Version 2.1
 
 ![Milkshake artwork for Affordable Handy Service. Compact on the left and Two-Line on the right.](Kit/Milkshake.png)
 
@@ -79,10 +79,14 @@ Compact and Two-Line include Milkshake by Laura Worthington as outlines. You can
 
 ### On the website
 
-1. Keep the full navigation bar solid Foundry Charcoal (#1C1C1C) over every hero, while the menu is open and after scrolling. Keep the menu on the left and Two-Line centered. Place **Let’s Get Started** on the right on desktop. On phones, place **Get Started** near the bottom of the homepage hero.
+1. Keep the full navigation bar solid Foundry Charcoal (#1C1C1C) over every hero, while the menu is open and after scrolling. Keep the menu on the left and Two-Line centered. Place **Get Started** on the right on desktop. On phones, place **Get Started** near the bottom of the homepage hero, then move it into the compact header on scroll.
 2. Over photography, place the matching opaque charcoal shape behind the transparent Milkshake logo. Align the [Compact backing](Kit/Elements/Compact-Backing.svg) or [Two-Line backing](Kit/Elements/Two-Line-Backing.svg) to the same bounds as the artwork. On solid charcoal, use the transparent logo alone. Choose the Charcoal file for a self-contained rectangular field.
 3. Leave the cinematic opening free of logo and tagline overlays. The scroll arrow leads directly to Our Services.
 4. Place 06 Light directly on the ivory footer. The charcoal lettering and brass shadow sit beside the links on desktop and above them on phones.
+
+### Lettering shadow
+
+Use the same Antique Brass (#BC944C) hard-edged extrusion on every full-color mark. Set the visible horizontal and vertical depth to 9% of the nominal capital-letter height (45° down and right, including the fine brass edge). Keep the shadow fully opaque with no blur. For a 100 px letter, the shadow extends 9 px right and 9 px down. The secondary script, arches and date remain flat. Keep 05 One Ink shadow-free. Scale the supplied artwork proportionally.
 
 ### Sizing and handoff
 
@@ -94,7 +98,7 @@ Use [SVG](Kit/SVG/) on the web, [PNG](Kit/PNG/) when a layout requires a bitmap 
 
 The [numbered marks](Kit/Six-marks.png) remain available for existing materials and specialty uses. Keep 01 Primary for established print layouts, 02 Horizontal for wide applications, 03 Badge and 04 AHS for profiles, 04a H for icons, 05 One Ink for single-color work and 06 Light for ivory stock and the website footer. See page 4 of the visual standards for minimum widths for standalone artwork.
 
-[01 Primary](Kit/SVG/01-Primary.svg) uses Avenir Next Bold for the two arches, with a shallower curve under HANDY. It keeps the original condensed date. The solid brass shadow is already 20% smaller than in the first study. Preserve it at the supplied depth. The founding year is **2010**. Retire earlier artwork dated 2017.
+[01 Primary](Kit/SVG/01-Primary.svg) uses Avenir Next Bold for the two arches, with a shallower curve under HANDY. It keeps the original condensed date. The solid brass shadow follows the standard 9% lettering depth. The founding year is **2010**. Retire earlier artwork dated 2017.
 
 ## Supporting typography
 
