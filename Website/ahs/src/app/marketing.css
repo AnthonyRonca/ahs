@@ -687,6 +687,8 @@ html:has(.menu-on) {
 }
 /* Featured staircase build */
 #project {
+  background: var(--charcoal);
+  color: var(--ivory);
   text-align: center;
 }
 .build-photos {
@@ -708,7 +710,7 @@ html:has(.menu-on) {
   z-index: 1;
   margin: -6vw auto 0;
   width: min(79%, 1300px);
-  background: var(--ivory);
+  background: var(--charcoal);
   padding: clamp(32px, 3.4vw, 70px) 5vw clamp(54px, 6vw, 115px);
 }
 .project-caption .headline {
@@ -726,7 +728,9 @@ html:has(.menu-on) {
   padding: clamp(58px, 5.4vw, 120px) var(--gutter);
 }
 #compare {
-  border-top: var(--rule);
+  background: var(--charcoal);
+  color: var(--ivory);
+  border-top: var(--light-rule);
 }
 .feature-title {
   display: flex;
@@ -803,6 +807,7 @@ html:has(.menu-on) {
   display: grid;
   place-items: center;
   background: var(--ivory);
+  color: var(--charcoal);
   box-shadow: 0 4px 20px #150b0440;
 }
 .comparison input {
@@ -833,8 +838,8 @@ html:has(.menu-on) {
 /* Community stories */
 #neighbors {
   padding: clamp(60px, 7vw, 154px) var(--gutter);
-  background: var(--charcoal);
-  color: var(--ivory);
+  background: var(--ivory);
+  color: var(--charcoal);
 }
 .neighbor-layout {
   display: grid;
@@ -845,7 +850,7 @@ html:has(.menu-on) {
   padding-right: var(--gutter);
 }
 .story .eyebrow {
-  color: var(--brass);
+  color: var(--walnut);
 }
 .story blockquote {
   margin: 0.65em 0;
@@ -869,7 +874,7 @@ html:has(.menu-on) {
   height: 48px;
 }
 .story-actions button:where(:hover, :focus-visible) {
-  color: var(--brass);
+  color: var(--walnut);
 }
 .neighborhood {
   background: #f4e9d7;

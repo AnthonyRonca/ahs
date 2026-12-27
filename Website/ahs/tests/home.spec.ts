@@ -108,9 +108,9 @@ test("home, comparison and neighborhood stories are interactive with reduced mot
   await slider.press("ArrowRight");
   await expect(slider).toHaveValue(String(initialSplit + 1));
   const stories = page.locator("#services + #neighbors");
-  await expect(stories).toHaveCSS("background-color", "rgb(28, 28, 28)");
+  await expect(stories).toHaveCSS("background-color", "rgb(236, 220, 196)");
   const story = stories.locator("blockquote");
-  await expect(story).toHaveCSS("color", "rgb(236, 220, 196)");
+  await expect(story).toHaveCSS("color", "rgb(28, 28, 28)");
   const initial = await story.innerText();
   await page.getByRole("button", { name: "Next story" }).click();
   await expect(story).not.toHaveText(initial);
@@ -128,6 +128,9 @@ test("home, comparison and neighborhood stories are interactive with reduced mot
 test("the staircase reveal keeps both layers fixed and opens the full remodel", async ({ page }) => {
   await page.goto("/#compare");
   const section = page.locator("#compare");
+  await expect(section).toHaveCSS("background-color", "rgb(28, 28, 28)");
+  await expect(section.locator("h2")).toHaveCSS("color", "rgb(236, 220, 196)");
+  await expect(section.locator(".divider span")).toHaveCSS("color", "rgb(28, 28, 28)");
   const slider = section.getByRole("slider", { name: /staircase and living area/ });
   const frame = section.locator(".comparison");
   await frame.scrollIntoViewIfNeeded();
@@ -192,6 +195,9 @@ test("touch previews a service before opening its details", async ({ page, isMob
 test("Follow the build opens the staircase story and links back to the reveal", async ({ page }) => {
   await page.goto("/");
   const project = page.locator("main > #project");
+  await expect(project).toHaveCSS("background-color", "rgb(28, 28, 28)");
+  await expect(project.locator(".project-caption")).toHaveCSS("background-color", "rgb(28, 28, 28)");
+  await expect(project.getByRole("heading")).toHaveCSS("color", "rgb(236, 220, 196)");
   await expect(project.getByRole("heading")).toHaveText("Rebuilding the staircase.");
   await expect(page.locator("#neighbors + #compare h2")).toHaveText("Before & after");
   await project.getByRole("link", { name: "Follow the build" }).click();
