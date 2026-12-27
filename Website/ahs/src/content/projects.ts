@@ -2,77 +2,73 @@ export const projects = [
   {
     room: "kitchen",
     name: "Kitchens",
-    area: "Summerlin",
     title: "A seat for everyone.",
     shots: [
       [
-        "before",
-        "The starting point.",
-        "The old island held a cutting board. There was nowhere for the kids to pull up a stool.",
+        "original-kitchen",
+        "The original kitchen.",
+        "From the doorway, the tile ran all the way to a short counter at the edge of the kitchen.",
       ],
       [
-        "hardware",
-        "Within easy reach.",
-        "Deep drawers keep pans close to the stove. The brass pulls leave enough clearance for a good grip, even with a dish towel in hand.",
+        "tile-removal",
+        "Up comes the tile.",
+        "Stacks of old tile mark the path from the kitchen into the adjoining room. Next came a new floor across both spaces.",
       ],
       [
-        "family",
-        "Dinner at the island.",
-        "Four seats on one side, a clear stretch of counter on the other. Whoever’s cooking can join the conversation.",
+        "finished-kitchen",
+        "Room around the island.",
+        "The long side of the island faces the sink. At the far end, there’s a clear path to the range and refrigerator.",
       ],
     ],
   },
   {
     room: "bathroom",
     name: "Bathrooms",
-    area: "Spring Valley",
-    title: "Room for two.",
+    title: "A bath in natural light.",
     shots: [
       [
-        "bathroom pw-left",
-        "A place for every bottle.",
-        "A shelf set into the shower wall frees up floor space. Glass lets the morning light reach the rest of the room.",
+        "shower-bench",
+        "A seat in the shower.",
+        "A tiled bench runs beside the tub. Clear glass lets daylight reach the recessed shelf on the opposite wall.",
       ],
       [
-        "bathroom pw-right",
-        "A clear counter.",
-        "Wide drawers give each person a place for the things they use every morning. The counter stays clear.",
+        "bath-vanity",
+        "Light around the mirror.",
+        "A narrow band of light frames the mirror above the vanity. Small dark inlays break up the pale tile underfoot.",
       ],
     ],
   },
   {
     room: "interior",
     name: "Interiors",
-    area: "The Lakes",
-    title: "By the fire.",
+    title: "The grand staircase.",
     shots: [
       [
-        "interior pw-right",
-        "Built around the books.",
-        "Shelves fill the recess on each side of the fireplace. Closed cabinets below keep the extra blankets handy.",
+        "stair-panels",
+        "Up the stair wall.",
+        "White panels follow the stairs up to the landing. Recessed lights pick out the trim above the dark handrail.",
       ],
       [
-        "interior pw-middle",
-        "A quieter evening.",
-        "A low hearth runs the width of the fireplace, leaving a clear view of the fire from the sofa.",
+        "stair-landing",
+        "At the turn.",
+        "The wood handrail meets a square post at the landing. Slender black balusters leave a view into the room below.",
       ],
     ],
   },
   {
     room: "outdoor",
     name: "Outdoor kitchens",
-    area: "Henderson",
     title: "Supper outside.",
     shots: [
       [
-        "outdoor pw-left",
-        "A landing spot.",
-        "The cook can set a platter beside the grill while lifting food off the grate. No extra table to carry outside.",
+        "grill-base",
+        "Making space for the grill.",
+        "The L-shaped base takes shape beside the pool, with openings for the grill, drawers and access doors.",
       ],
       [
-        "outdoor pw-middle",
-        "The cleanup.",
-        "A run of stone around the grill wipes clean. The doors below put cooking tools close at hand.",
+        "grill-finish",
+        "Ready to cook.",
+        "Stone wraps the finished base. A stack of stainless drawers puts utensils between the grill and the sink.",
       ],
     ],
   },
@@ -116,16 +112,19 @@ export const services = [
 
 export const storyboard = [
   [
-    "build",
+    "jose",
     "Hi, I’m Jose. Before we talk about finishes, tell me what gets in your way every day.",
   ],
   [
-    "before",
+    "original-kitchen",
     "Stand in the doorway and take a photo. Then get a closer shot of the part you’d change.",
   ],
-  ["hardware", "If the cabinets are solid and the layout works, I’ll tell you what I’d keep."],
   [
-    "cook",
+    "island-seating",
+    "If you’d like a seat at the island, show me where the chairs would go and how you walk around them.",
+  ],
+  [
+    "finished-kitchen",
     "Photos give us a place to start. I’ll need to see the space in person before I can give you a quote.",
   ],
 ] as const;

@@ -115,7 +115,7 @@ html:has(.menu-on) {
 .text-link:where(:hover) span {
   transform: translate(3px, -2px);
 }
-/* Responsive framings of the original mood frames and room studies. */
+/* Project photography */
 .scene {
   display: block;
   position: relative;
@@ -130,40 +130,93 @@ html:has(.menu-on) {
   inset: 0;
   background: no-repeat 50% / cover;
 }
+/* Service photos double as gallery covers, menu previews and inquiry panels.
+   The desktop crop is tall and the phone accordion crop is wide. */
+.scene.kitchen {
+  --svc-desktop: url("/images/services/kitchen-desktop.webp");
+  --svc-mobile: url("/images/services/kitchen-mobile.webp");
+}
+.scene.bathroom {
+  --svc-desktop: url("/images/services/bathroom-desktop.webp");
+  --svc-mobile: url("/images/services/bathroom-mobile.webp");
+}
+.scene.interior {
+  --svc-desktop: url("/images/services/interior-desktop.webp");
+  --svc-mobile: url("/images/services/interior-mobile.webp");
+}
+.scene.outdoor {
+  --svc-desktop: url("/images/services/outdoor-desktop.webp");
+  --svc-mobile: url("/images/services/outdoor-mobile.webp");
+}
 .scene:is(.kitchen, .bathroom, .interior, .outdoor)::before {
-  background-image: url("/rooms.webp");
-  background-size: max(202cqw, 303cqh) auto;
+  background-image: var(--svc-desktop);
 }
-.scene.kitchen::before {
-  background-position: min(0px, 50cqw - 75.75cqh) min(0px, 50cqh - 33.67cqw);
+@container (min-aspect-ratio: 6 / 5) {
+  .scene:is(.kitchen, .bathroom, .interior, .outdoor)::before {
+    background-image: var(--svc-mobile);
+  }
 }
-.scene.bathroom::before {
-  background-position: calc(100% - min(0px, 50cqw - 75.75cqh)) min(0px, 50cqh - 33.67cqw);
+.scene.pendant-install::before {
+  background-image: url("/projects/16-05.webp");
+  background-position: 50% 31%;
 }
-.scene.interior::before {
-  background-position: min(0px, 50cqw - 75.75cqh) calc(100% - min(0px, 50cqh - 33.67cqw));
+.scene.reading-nook::before {
+  background-image: url("/projects/05-04.webp");
 }
-.scene.outdoor::before {
-  background-position: calc(100% - min(0px, 50cqw - 75.75cqh))
-    calc(100% - min(0px, 50cqh - 33.67cqw));
+.scene.island-seating::before {
+  background-image: url("/projects/03a-06.webp");
+  background-position: 28% 60%;
 }
-.scene:is(.cook, .build, .hardware, .family)::before {
-  background-image: url("/frames.webp");
-  background-size: max(101cqw, 300cqh) auto;
+.scene.torch-work::before {
+  background-image: url("/projects/14-02.webp");
+  background-position: left top;
+}
+.scene.wood-island::before {
+  background-image: url("/projects/06-01.webp");
+  background-position: 40% 58%;
+}
+.scene.fireplace::before {
+  background-image: url("/projects/04-04.webp");
+}
+.scene.original-kitchen::before {
+  background-image: url("/projects/03a-01.webp");
+  background-position: 43% 53%;
+}
+.scene.tile-removal::before {
+  background-image: url("/projects/03a-03.webp");
+  background-position: 42% 60%;
+}
+.scene.finished-kitchen::before {
+  background-image: url("/projects/03a-05.webp");
+  background-position: 55% 50%;
+}
+.scene.shower-bench::before {
+  background-image: url("/projects/12-07.webp");
+  background-position: 50% 56%;
+}
+.scene.bath-vanity::before {
+  background-image: url("/projects/12-03.webp");
+  background-position: 50% 34%;
+}
+.scene.stair-panels::before {
+  background-image: url("/projects/03c-07.webp");
+  background-position: 50% 36%;
+}
+.scene.stair-landing::before {
+  background-image: url("/projects/03c-09.webp");
+}
+.scene.grill-base::before {
+  background-image: url("/projects/01-03.webp");
+  background-position: 43% 56%;
+}
+.scene.grill-finish::before {
+  background-image: url("/projects/01-09.webp");
+  background-position: 35% 54%;
 }
 .scene.cook::before {
+  background-image: url("/frames.webp");
+  background-size: max(101cqw, 300cqh) auto;
   background-position: 86% top;
-}
-.scene.family::before {
-  background-position: 42% bottom;
-}
-.scene.build::before,
-.scene.hardware::before {
-  background-position: 18% 50.2%;
-  background-size: max(101cqw, 314cqh) auto;
-}
-.scene.hardware::before {
-  background-position: 78% 50.2%;
 }
 .scene.jose::before {
   background-image: url("/meet-jose/grinder-desktop.webp");
@@ -395,9 +448,6 @@ html:has(.menu-on) {
 .menu-frames .selected {
   opacity: 1;
 }
-.menu-frames .cook::before {
-  background-position: 94% top;
-}
 .menu-frames::after {
   content: "";
   opacity: 1;
@@ -530,6 +580,9 @@ html:has(.menu-on) {
 }
 .gathering {
   height: clamp(310px, 35vw, 53svh);
+}
+.scene.gathering::before {
+  background-position: 28% 74%;
 }
 .project-caption {
   position: relative;
@@ -1009,9 +1062,6 @@ html:has(.menu-on) {
   .gathering {
     height: 45svh;
   }
-  .scene.gathering::before {
-    background-position: 22% bottom;
-  }
   .project-caption {
     padding: 38px 3.4vw 50px;
     width: 90%;
@@ -1061,6 +1111,9 @@ html:has(.menu-on) {
   }
   #invitation {
     grid-template-columns: 1fr;
+  }
+  .scene.pendant-install::before {
+    background-position: 50% 39%;
   }
   .invite-copy,
   .invite-choices {

@@ -61,9 +61,9 @@ export default function MeetJose() {
           </p>
         </div>
         <div
-          className="scene family"
+          className="scene torch-work"
           role="img"
-          aria-label="A family sharing dinner across a kitchen island"
+          aria-label="Jose heating the foot of a curved iron railing with a torch"
         />
       </section>
       <section className="pj-advice">

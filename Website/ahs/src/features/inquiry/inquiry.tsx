@@ -121,14 +121,14 @@ export function Inquiry({ preset }: { preset?: Room }) {
     }
   }
 
-  const scene = room === "other" ? "cook" : room;
+  const scene = room === "other" ? "reading-nook" : room;
   const headingNote = confirmation
     ? "We’ll review your project and get in touch. A formal quote comes after an on-site visit."
     : question.note;
   return (
     <main className={styles.inquiry} id="main" aria-busy={busy}>
       <aside className={styles.photo}>
-        <div className={`scene ${step && scene ? scene : "build"}`} aria-hidden="true" />
+        <div className={`scene ${step && scene ? scene : "pendant-install"}`} aria-hidden="true" />
         <div className={styles.caption}>
           <p>{confirmation ? "Thanks for sharing." : "Let’s Get Started"}</p>
           <p>{headingNote}</p>

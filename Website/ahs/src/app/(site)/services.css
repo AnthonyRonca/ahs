@@ -56,22 +56,6 @@
   background: var(--charcoal);
 }
 /* Accordion panels stay wide even on large touchscreens. */
-:is(.svc-photos, .svc-open) .kitchen {
-  --svc-desktop: url("/images/services/kitchen-desktop.webp");
-  --svc-mobile: url("/images/services/kitchen-mobile.webp");
-}
-:is(.svc-photos, .svc-open) .bathroom {
-  --svc-desktop: url("/images/services/bathroom-desktop.webp");
-  --svc-mobile: url("/images/services/bathroom-mobile.webp");
-}
-:is(.svc-photos, .svc-open) .interior {
-  --svc-desktop: url("/images/services/interior-desktop.webp");
-  --svc-mobile: url("/images/services/interior-mobile.webp");
-}
-:is(.svc-photos, .svc-open) .outdoor {
-  --svc-desktop: url("/images/services/outdoor-desktop.webp");
-  --svc-mobile: url("/images/services/outdoor-mobile.webp");
-}
 .svc-index .svc-open .scene::before,
 :is(.svc-index, .svc-explorer) .svc-photos .scene::before {
   background: var(--svc-mobile) center / cover no-repeat;

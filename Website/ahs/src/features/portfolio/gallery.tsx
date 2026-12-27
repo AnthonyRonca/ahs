@@ -107,7 +107,7 @@ export function Gallery({ room }: { room: string }) {
         </div>
         <div className="pw-lead">
           <h1 className="eyebrow">
-            Our work <span>/</span> <span className="pw-area">{projects[index].area}</span>
+            Our work <span>/</span> <span className="pw-area">{projects[index].name}</span>
           </h1>
           <h2 className="headline" aria-live="polite">
             {projects[index].title}
@@ -153,7 +153,7 @@ export function Gallery({ room }: { room: string }) {
         <div className="pw-caption">
           <div className="pw-row">
             <span className="eyebrow">
-              Sample project <span>/</span>{" "}
+              Project details <span>/</span>{" "}
               <span className="pw-count">
                 0{shot + 1} of 0{shots.length}
               </span>

@@ -11,7 +11,7 @@ export default function Home() {
       <ServiceIndex />
       <section id="invitation">
         <div className="invite-copy">
-          <div className="scene build" />
+          <div className="scene pendant-install" aria-hidden="true" />
           <h2 className="headline">Let’s Get Started</h2>
           <p>Tell us about your project</p>
         </div>
@@ -38,16 +38,16 @@ export default function Home() {
       <Neighbors />
       <article id="project">
         <div
-          className="scene family gathering"
+          className="scene island-seating gathering"
           role="img"
-          aria-label="A family passing dinner across a walnut kitchen island"
+          aria-label="Upholstered chairs pulled up to a white island under two drum pendants"
         />
         <div className="project-caption">
           <p className="eyebrow">Kitchen renovation &nbsp; / &nbsp; Las Vegas</p>
           <h2 className="headline">A seat for everyone.</h2>
           <p>
-            The old island had room for one cutting board. This family wanted four stools and space
-            to cook.
+            Pull up a chair at the end of the island. There’s room to sit and talk while the cook
+            moves between the counter and the range.
           </p>
           <Link href="/our-work?room=kitchen" className="text-link">
             Follow the build <span aria-hidden="true">↗</span>
